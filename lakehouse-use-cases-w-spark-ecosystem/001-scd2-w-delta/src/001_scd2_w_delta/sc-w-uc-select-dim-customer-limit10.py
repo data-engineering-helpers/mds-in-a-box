@@ -14,7 +14,7 @@ import delta.tables as dt
 #
 k_spark_version = "4.1"
 k_scala_version = "2.13"
-k_dl_version = "4.2.0"
+k_dl_version = "4.3.0"
 k_pb_version = "3.25.1"
 
 #

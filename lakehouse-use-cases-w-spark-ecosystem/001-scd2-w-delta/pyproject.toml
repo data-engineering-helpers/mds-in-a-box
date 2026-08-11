@@ -20,7 +20,7 @@ dependencies = [
 dev = [
   "packaging",
   "pyspark[connect,sql,pipelines,pandas_on_spark]==4.1.1",
-  "delta-spark==4.1.0",
+  "delta-spark==4.3.0",
   "ruff",
   "setuptools",
   "toml",

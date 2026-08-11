@@ -16,7 +16,7 @@ SC_DOM := org.apache.spark
 SC_JAR := $(strip spark-connect_$(SCALA_VERSION):$(SPARK_VERSION))
 SC_URL = sc://localhost:15002
 # Delta Lake (DL) - https://github.com/delta-io/delta/releases
-DL_VERSION := 4.2.0
+DL_VERSION := 4.3.0
 DL_JAR := $(strip delta-spark_$(SPARK_MINOR_VERSION)_$(SCALA_VERSION):$(DL_VERSION))
 DL_SC_SVR_JAR := $(strip delta-connect-server_$(SPARK_MINOR_VERSION)_$(SCALA_VERSION):$(DL_VERSION))
 DL_SC_CLT_JAR := $(strip delta-connect-client_$(SPARK_MINOR_VERSION)_$(SCALA_VERSION):$(DL_VERSION))
@@ -25,7 +25,7 @@ DL_SQL_DOM := org.apache.spark.sql.delta.catalog
 ## All versions: https://mvnrepository.com/artifact/com.google.protobuf/protobuf-java
 ## PB with Delta Connect: https://docs.delta.io/delta-spark-connect/
 ## Check the POM file of the delta-spark-common JAR, eg
-## https://repo1.maven.org/maven2/io/delta/delta-connect-common_4.1_2.13/4.2.0/delta-connect-common_4.1_2.13-4.2.0.pom
+## https://repo1.maven.org/maven2/io/delta/delta-connect-common_4.1_2.13/4.3.0/delta-connect-common_4.1_2.13-4.3.0.pom
 ## https://repo1.maven.org/maven2/com/google/protobuf/protobuf-java/
 PB_DOM := com.google.protobuf
 PB_VERSION := 3.25.1 # 3.24.4
@@ -50,7 +50,7 @@ info: ## Information
 	@echo "Scala (minor) version: $(SCALA_VERSION)"
 	@echo "Spark version: $(SPARK_VERSION) => Minor version: $(SPARK_MINOR_VERSION) - See also: https://spark.apache.org/downloads.html"
 	@echo "Spark Connect (SC) - Maven domain: $(SC_DOM); JAR: $(SC_JAR); SPARK_REMOTE: $(SC_URL)"
-	@echo "Delta Lake - Version: $(DL_VERSION); common JAR: $(DL_JAR); server JAR: $(DL_SC_SVR_JAR); client JAR: $(DL_SC_CLT_JAR); Maven domain: $(DL_SQL_DOM) - See also https://github.com/delta-io/delta/releases/tag/v4.2.0"
+	@echo "Delta Lake - Version: $(DL_VERSION); common JAR: $(DL_JAR); server JAR: $(DL_SC_SVR_JAR); client JAR: $(DL_SC_CLT_JAR); Maven domain: $(DL_SQL_DOM) - See also https://github.com/delta-io/delta/releases/tag/v$(DL_VERSION)"
 	@echo "Protocol Buffers (PB) - Version: $(PB_VERSION); JAR: $(PB_JAR); Maven domain: $(PB_DOM) - See also https://docs.delta.io/delta-spark-connect/ and https://mvnrepository.com/artifact/com.google.protobuf/protobuf-java"
 	@echo "Unity Catalog (UC) - Version: $(UC_VERSION); $(UC_DOM); Maven JAR: $(UC_JAR); local directory: $(UC_DIR)"
 	@echo "Dataset (dst) setup (stp) directory: $(DSTSTP_DIR)"

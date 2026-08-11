@@ -12,7 +12,7 @@ from jobs import merge_customer_002_uc_only
 #
 k_spark_version = "4.1"
 k_scala_version = "2.13"
-k_dl_version = "4.2.0"
+k_dl_version = "4.3.0"
 k_uc_version = "0.5.0-SNAPSHOT"
 
 #
