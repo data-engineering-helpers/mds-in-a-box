@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -40,9 +40,9 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "delta-spark", specifier = "==4.1.0" },
+    { name = "delta-spark", specifier = "==4.4.1" },
     { name = "packaging" },
-    { name = "pyspark", extras = ["connect", "sql", "pipelines", "pandas-on-spark"], specifier = "==4.1.1" },
+    { name = "pyspark", extras = ["connect", "sql", "pipelines", "pandas-on-spark"], specifier = "==4.2.0" },
     { name = "ruff" },
     { name = "setuptools" },
     { name = "toml" },
@@ -167,15 +167,15 @@ wheels = [
 
 [[package]]
 name = "delta-spark"
-version = "4.1.0"
+version = "4.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "importlib-metadata" },
     { name = "pyspark" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2f/09/d394015eb956c4475f6a949fb5fccedf7af19f97e981acbc81629e868a5e/delta_spark-4.1.0.tar.gz", hash = "sha256:98f73c2744f972919e0472974467f85d157810b617341ebf586374d91b8eadc7", size = 36808, upload-time = "2026-02-20T18:37:59.8Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a2/1e/b5195a919c652d6d13a6ce48fcdb8191e999d1e64fbbe59ab8fe6202c8a8/delta_spark-4.4.1.tar.gz", hash = "sha256:5f1abe0529a879c68e21fde16d2c40efabeb7c97ac423d6ae1222d4b73b95872", size = 46844, upload-time = "2026-10-05T23:03:49.942Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b7/03/2e440efd4a49c8ecfbcb665dea7db94583cf33a365d8480e47fb0aa0dc39/delta_spark-4.1.0-py3-none-any.whl", hash = "sha256:d80f6ebca542df48f257f2535f9c8c21bbfda65771b6ec21be843c0087e1dece", size = 43877, upload-time = "2026-02-20T18:37:58.15Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/e9/3c92a1b3e8cde4d038bd396010e16cd27ec01e97c3debdbe6486e34d743f/delta_spark-4.4.1-py3-none-any.whl", hash = "sha256:224814c76071236dd98c23e8d01da9f43bec21af4129cae92822ca25e5becec7", size = 54967, upload-time = "2026-10-05T23:03:48.839Z" },
 ]
 
 [[package]]
@@ -539,12 +539,12 @@ wheels = [
 
 [[package]]
 name = "pyspark"
-version = "4.1.1"
+version = "4.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "py4j" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/19/bf/58ee13add151469c25825b7125bbf62c3bdcec05eec4d458fcb5c5516066/pyspark-4.1.1.tar.gz", hash = "sha256:77f78984aa84fbe865c717dd37b49913b4e5c97d76ef6824f932f1aefa6621ec", size = 455359625, upload-time = "2026-01-09T09:38:38.28Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c3/33/c987434f5d50aa802779a004ca0fd45ee4350caab50554ad7283d5a22b50/pyspark-4.2.0.tar.gz", hash = "sha256:5ad689d53570ee1674193fd4f9bda065f0db3be9363a27d2a3406cc457b70b61", size = 450129423, upload-time = "2026-07-14T22:16:46Z" }
 
 [package.optional-dependencies]
 connect = [

@@ -10,10 +10,10 @@ import delta.tables as dt
 from jobs import merge_customer_003_sc_only
 
 #
-k_spark_version = "4.1"
+k_spark_version = "4.2"
 k_scala_version = "2.13"
-k_dl_version = "4.3.0"
-k_pb_version = "3.25.1"
+k_dl_version = "4.4.1"
+k_pb_version = "3.25.9"
 
 #
 k_dl_jar_package = f"io.delta:delta-connect-client_{k_spark_version}_{k_scala_version}:{k_dl_version}"
