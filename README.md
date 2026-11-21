@@ -63,6 +63,17 @@ these companies.
 
 ## Articles
 
+### SDP Spark Connect Delta Lake and Unity Catalog
+
+* Title: Building a Local Lakehouse with Spark Declarative Pipelines, Unity Catalog OSS, Delta Lake and DuckDB
+* Author:
+  * [Pranav Sadagopan on LinkedIn](https://www.linkedin.com/in/pranav-sadagopan/)
+  * [Pranav Sadagopan on Medium](https://medium.com/@pranavsadagopan)
+* [LinkedIn post](https://www.linkedin.com/feed/update/urn:li:activity:7529711944098856960/)
+* [Medium post - Building a Local Lakehouse with SDP, Unity Catalog OSS, Delta Lake and DuckDB](https://medium.com/@pranavsadagopan/building-a-local-lakehouse-with-spark-declarative-pipelines-unity-catalog-oss-delta-lake-and-266f411fe7e4)
+* Date: Nov. 2026
+* [Git - Companion repository](https://github.com/pranav1699/SDP_UnityCatalog_oss_Deltalake)
+
 ### Iceberg lakehouse in a box
 
 * [Polaris blog - Build a local open data lakehouse with k3d Apache Ozone, Apache Polaris and Trino](https://polaris.apache.org/blog/2026/04/04/build-a-local-open-data-lakehouse-with-k3d-apache-ozone-apache-polaris-and-trino/)
