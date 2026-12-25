@@ -77,10 +77,14 @@ def test_merge_jde_e1_f0911_generated_datasets() -> None:
     assert len(na1) == 1
     assert str(na1[0]["iso_gldgj"]) == "2027-01-01"
 
-    # Every latest F0911 row resolves cleanly to an F0901 account master record
+    # Every latest F0911 row resolves cleanly to a matching (bck_sys, gmaid) F0901 account record
     joined = (
         scd2.filter(F.col("is_latest") == True)  # noqa: E712
-        .join(f0901, F.col("glaid") == F.col("gmaid"), how="inner")
+        .join(
+            f0901,
+            (scd2["bck_sys"] == f0901["bck_sys"]) & (scd2["glaid"] == f0901["gmaid"]),
+            how="inner",
+        )
     )
     assert joined.count() == 54
 
@@ -93,7 +97,7 @@ def test_merge_jde_e1_f0911_checked_in_csv_samples() -> None:
     spark.sql(f"DROP TABLE IF EXISTS {table_name}")
 
     f0901 = merge_jde_e1_common.read_f0901_csv(
-        spark, samples_root / "e1_f0901/e1-f0901-full-2026-12-02-000001.csv"
+        spark, samples_root / "e1_f0901", file_glob="e1-f0901-*-full-2026-12-02-*.csv"
     )
     assert f0901.count() == 5
 

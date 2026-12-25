@@ -4,9 +4,9 @@ Small, uncompressed, standard comma-delimited (`,`) synthetic CSV fixtures check
 
 ## Directory & File Naming Convention
 
-- **Account Master (`e1_f0901` — full snapshots):**
-  `e1_f0901/e1-f0901-full-YYYY-MM-DD-NNNNNN.csv`
-- **Account Ledger (`e1_f0911` — initial & incremental exports):**
+- **Account Master (`e1_f0901` — per-backend-system full snapshots):**
+  `e1_f0901/bck-sys=<bck-sys-id>/extract-year=YYYY/extract-month=MM/extract-day=DD/e1-f0901-<bck-sys-id>-full-YYYY-MM-DD-NNNNNN.csv`
+- **Account Ledger (`e1_f0911` — per-backend-system initial & incremental exports):**
   `e1_f0911/bck-sys=<bck-sys-id>/extract-year=YYYY/extract-month=MM/extract-day=DD/e1-f0911-<bck-sys-id>-{init,inc}-YYYY-MM-DD-NNNNNN.csv`
   - Uses `init` for initial loads and `inc` for daily incremental exports (reserving the word **delta** strictly for **Delta Lake**).
   - Generic non-ERP technical metadata columns: `bck_sys` (backend system ID, part of the 8-field composite business key), `export_date` (ISO-8601 extract timestamp for `sequence_by`), and `csv_row_num` (row sequence inside the CSV file), alongside Hive partition columns `extract-year`, `extract-month`, `extract-day`.

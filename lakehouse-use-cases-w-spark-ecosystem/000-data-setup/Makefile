@@ -54,7 +54,7 @@ init-jde-datasets: ## Generate only the synthetic JDE E1 (F0901 & F0911) sample 
 
 check-jde-datasets: ## Analyze generated JDE E1 CSV datasets
 	@find $(DATA_JDE_DIR) -name "*.csv" | sort
-	@head -n 5 $(DATA_JDE_DIR)/e1_f0901/full1/e1-f0901-full-*.csv
+	@find $(DATA_JDE_DIR)/e1_f0901/full1 -name "e1-f0901-*-full-*.csv" | sort | xargs head -n 5
 
 check-dataset-init: ## Analyze the initial snapshot data set
 	uv run datanomy $(DATA_CUST_DIR)/init/extraction_date=*/part*.parquet

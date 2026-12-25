@@ -208,6 +208,9 @@ def _process_initial_snapshot(
     else:
         logger.info("Table %s does not exist; creating new table", table_name)
 
+    if "." in table_name:
+        spark.sql(f"CREATE SCHEMA IF NOT EXISTS {table_name.rsplit('.', 1)[0]}")
+
     write_start_time = time.time()
     source_df.write.format("delta").option("overwriteSchema", "true").mode("overwrite").saveAsTable(table_name)
     write_elapsed = time.time() - write_start_time

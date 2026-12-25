@@ -76,6 +76,7 @@ F0911_CSV_SCHEMA = T.StructType(
 
 F0901_CSV_SCHEMA = T.StructType(
     [
+        T.StructField("bck_sys", T.StringType(), False),
         T.StructField("gmaid", T.StringType(), False),
         T.StructField("gmco", T.StringType(), False),
         T.StructField("gmmcu", T.StringType(), False),
@@ -129,14 +130,16 @@ def read_f0911_csv_batch(
     )
 
 
-def read_f0901_csv(spark: pyspark.sql.SparkSession, path: str | Path) -> pyspark.sql.DataFrame:
-    """Read standard comma-delimited F0901 full snapshot CSV exports."""
+def read_f0901_csv(
+    spark: pyspark.sql.SparkSession, path: str | Path, file_glob: str = "*.csv"
+) -> pyspark.sql.DataFrame:
+    """Read standard comma-delimited F0901 per-backend full snapshot CSV exports."""
     return (
         spark.read.format("csv")
         .option("header", "true")
         .option("sep", ",")
         .option("recursiveFileLookup", "true")
-        .option("pathGlobFilter", "*.csv")
+        .option("pathGlobFilter", file_glob)
         .schema(F0901_CSV_SCHEMA)
         .load(str(path))
     )
