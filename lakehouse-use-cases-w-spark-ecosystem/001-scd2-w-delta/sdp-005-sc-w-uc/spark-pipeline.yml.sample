@@ -8,6 +8,7 @@ configuration:
   spark.sql.catalog.unityxt: io.unitycatalog.spark.UCSingleCatalog
   spark.sql.catalog.unityxt.uri: http://localhost:8080
   spark.sql.catalog.unityxt.token: ""
+  spark.sql.sources.default: delta
 libraries:
   - glob:
       include: transformations/**

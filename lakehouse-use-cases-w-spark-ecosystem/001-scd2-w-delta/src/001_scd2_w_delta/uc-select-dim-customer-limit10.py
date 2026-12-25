@@ -34,6 +34,8 @@ cust_inc_dataset1 = f"../data/{table_name}/full1"
 def getSparkSession() -> SparkSession:
     spark = (
         SparkSession.builder.appName("scd2-app-uc-only")
+        .config("spark.driver.host", "127.0.0.1")
+        .config("spark.driver.bindAddress", "127.0.0.1")
         .config("spark.jars.packages", k_all_jars)
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog",

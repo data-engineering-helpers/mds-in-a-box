@@ -62,14 +62,20 @@ tutorial features those components through a few variations:
   [`jde_e1_f0911_auto_cdc.py`](sdp-005-sc-w-uc/transformations/jde_e1_f0911_auto_cdc.py)
 
 > **Stack Versions (verified):** Apache Spark `4.3.0`, Delta Lake `4.5.0`
-> (`io.delta:delta-spark_4.3_2.13:4.5.0`), and Unity Catalog `0.8.0`
-> (`io.unitycatalog:unitycatalog-spark_4.3_2.13:0.8.0`). Note that native
+> (`io.delta:delta-spark_4.3_2.13:4.5.0`, Spark Connect uses
+> `delta-connect-{server,client}_4.3_2.13:4.5.0` + `com.google.protobuf:protobuf-java:3.25.5`),
+> and Unity Catalog `0.8.0` (`io.unitycatalog:unitycatalog-spark_4.3_2.13:0.8.0`,
+> override `UC_DIR` if your `v0.8.0` server clone lives outside `~/dev/infra/unitycatalog`,
+> and see [`postgresql-local-server`](https://github.com/ai-helpers/ai-skills-curated/tree/main/agents/skills/postgresql-local-server) /
+> [`postgresql-db-user-setup`](https://github.com/ai-helpers/ai-skills-curated/tree/main/agents/skills/postgresql-db-user-setup)
+> for optional PostgreSQL `ucdb`/`ucdba` catalog backing). Note that native
 > Spark 4.3 `AUTO CDC` requires a DSv2 `SupportsRowLevelOperations` target
 > connector (see the [Spark 4.3 SDP Programming Guide](https://spark.apache.org/docs/latest/declarative-pipelines-programming-guide.html#scd-type-2-keeping-history));
-> locally on Delta 4.5.0, enabling `DeltaV2TransactionalCatalog` unlocks DSv2
-> registration, while `AUTO CDC`'s internal auxiliary-table `MERGE` currently
-> hits a Spark/Delta Catalyst `MISSING_ATTRIBUTES` issue during execution —
-> use `DeltaTable.merge()` (`make test-ingest-jde-e1-scd2`) for local Delta SCD2 execution, or Apache Iceberg / Databricks Lakeflow for full `AUTO CDC` execution.
+> locally on Delta 4.5.0, `spark-pipelines dry-run` validates the full graph against
+> Spark Connect + Unity Catalog `0.8.0`, while `spark-pipelines run` requires
+> `spark.sql.sources.default=delta` for UC managed tables and a DSv2
+> `SupportsRowLevelOperations` target for `AUTO CDC` execution
+> (`DeltaTable.merge()` works across all 4 modes: simple, UC-only, SC-only, SC+UC).
 
 Each variation is detailed in the [_Getting started_ section](#getting-started)
 below.

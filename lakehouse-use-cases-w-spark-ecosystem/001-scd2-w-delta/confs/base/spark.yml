@@ -25,13 +25,13 @@ merge_customer_003_sc_only:
   app_name: scd2-app-sc-only
   remote: sc://localhost:15002
   configs:
-    spark.jars.packages: io.delta:delta-connect-client_4.3_2.13:4.5.0,com.google.protobuf:protobuf-java:3.24.4
+    spark.jars.packages: io.delta:delta-connect-client_4.3_2.13:4.5.0,com.google.protobuf:protobuf-java:3.25.5
 
 merge_customer_004_sc_w_uc:
   app_name: scd2-app-sc-and-uc
   remote: sc://localhost:15002
   configs:
-    spark.jars.packages: io.delta:delta-connect-client_4.3_2.13:4.5.0,com.google.protobuf:protobuf-java:3.24.4
+    spark.jars.packages: io.delta:delta-connect-client_4.3_2.13:4.5.0,com.google.protobuf:protobuf-java:3.25.5
 
 merge_jde_e1_f0911_simple:
   app_name: jde-e1-f0911-scd2

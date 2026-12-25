@@ -28,7 +28,7 @@ DL_SQL_DOM := org.apache.spark.sql.delta.catalog
 ## https://repo1.maven.org/maven2/io/delta/delta-connect-common_4.3_2.13/4.5.0/delta-connect-common_4.3_2.13-4.5.0.pom
 ## https://repo1.maven.org/maven2/com/google/protobuf/protobuf-java/
 PB_DOM := com.google.protobuf
-PB_VERSION := 3.24.4
+PB_VERSION := 3.25.5
 PB_JAR := $(strip protobuf-java:$(PB_VERSION))
 # Unity Catalog (UC)
 ## UC releases: https://github.com/unitycatalog/unitycatalog/releases
@@ -36,13 +36,14 @@ PB_JAR := $(strip protobuf-java:$(PB_VERSION))
 UC_VERSION := 0.8.0
 UC_DOM := io.unitycatalog
 UC_JAR := unitycatalog-spark_$(SPARK_MINOR_VERSION)_$(SCALA_VERSION):$(UC_VERSION)
-UC_DIR := $(HOME)/dev/infra/unitycatalog
+UC_DIR ?= $(HOME)/dev/infra/unitycatalog
 # Dataset (dst) setup (stp) directory
 DSTSTP_DIR := ../000-data-setup
 # Customer (cst) dataset (dst)
 CSTDST_DIR := dim_customer
 
 UV ?= uv
+SPARK_SBIN := $(shell $(UV) run python -c "import pyspark, os; print(os.path.join(os.path.dirname(pyspark.__file__), 'sbin'))" 2>/dev/null)
 
 # Reporting
 info: ## Information
@@ -127,11 +128,11 @@ init-pyspark: ## Install PySpark and Delta Lake in the current Python environmen
 		pyspark-client==$(SPARK_VERSION)
 
 init-database: ## Initialize the Delta tables - Python version
-	@python src/001_scd2_w_delta/ddl.py
+	@SPARK_LOCAL_IP=127.0.0.1 $(UV) run python src/001_scd2_w_delta/ddl.py
 	@$(MAKE) check-database
 
 init-database-sql: ## Initialize the Delta tables - SQL version
-	@spark-sql \
+	@SPARK_LOCAL_IP=127.0.0.1 $(UV) run spark-sql \
 		--packages io.delta:$(DL_JAR) \
 	  	--conf "spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension" \
 	  	--conf "spark.sql.catalog.spark_catalog=$(DL_SQL_DOM).DeltaCatalog" \
@@ -141,14 +142,14 @@ init-database-sql: ## Initialize the Delta tables - SQL version
 # pyspark --remote $(SC_URL) --packages "io.delta:$(DL_SC_CLT_JAR),$(PB_DOM):$(PB_JAR)"
 init-database-sc: clean-sc-table init-log-dir ## Initialize the Delta tables on SC
 	@echo "Creating the table on SC server. Check logs/init_database_sc.log"
-	@python src/001_scd2_w_delta/sc-ddl.py \
+	@$(UV) run python src/001_scd2_w_delta/sc-ddl.py \
 		> logs/init_database_sc.log 2>&1
 	@grep -v "^I00" logs/init_database_sc.log
 
 # pyspark --remote $(SC_URL) --packages "io.delta:$(DL_SC_CLT_JAR),$(PB_DOM):$(PB_JAR)"
 init-database-sc-w-uc: clean-sc-table init-log-dir ## Initialize the Delta tables on SC with UC
 	@echo "Creating the table on SC server with UC. Check logs/init_database_sc_w_uc.log"
-	@python src/001_scd2_w_delta/sc-w-uc-ddl.py \
+	@$(UV) run python src/001_scd2_w_delta/sc-w-uc-ddl.py \
 		> logs/init_database_sc_w_uc.log 2>&1
 	@grep -v "^I00" logs/init_database_sc_w_uc.log
 
@@ -180,8 +181,10 @@ init-datasets: ## Generate sample datasets
 ## Spark Connect (SC)
 start-sc-only: ## Start Spark Connect (SC) only
 	@echo "Starting Spark Connect (SC) only"
-	@unset SPARK_REMOTE; start-connect-server.sh \
+	@unset SPARK_REMOTE; SPARK_LOCAL_IP=127.0.0.1 "$(SPARK_SBIN)/start-connect-server.sh" \
 		--packages "io.delta:$(DL_SC_SVR_JAR),$(PB_DOM):$(PB_JAR)" \
+		--conf "spark.driver.host=127.0.0.1" \
+		--conf "spark.driver.bindAddress=127.0.0.1" \
 		--conf "spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension" \
 		--conf "spark.connect.extensions.relation.classes=org.apache.spark.sql.connect.delta.DeltaRelationPlugin" \
 		--conf "spark.connect.extensions.command.classes=org.apache.spark.sql.connect.delta.DeltaCommandPlugin" \
@@ -191,21 +194,22 @@ start-sc-only: ## Start Spark Connect (SC) only
 start-sc-w-uc: ## Start Spark Connect (SC), itself connected to UC
 	@$(MAKE) check-uc
 	@echo "Starting Spark Connect (SC), itself connected to Unity Catalog (UC)"
-	@unset SPARK_REMOTE; start-connect-server.sh \
-		--packages "io.delta:$(DL_SC_SVR_JAR),$(PB_DOM):$(PB_JAR),$(UC_DOM):$(UC_JAR)"\
-	  	--conf "spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension" \
+	@unset SPARK_REMOTE; SPARK_LOCAL_IP=127.0.0.1 "$(SPARK_SBIN)/start-connect-server.sh" \
+		--packages "io.delta:$(DL_SC_SVR_JAR),$(PB_DOM):$(PB_JAR),$(UC_DOM):$(UC_JAR)" \
+		--conf "spark.driver.host=127.0.0.1" \
+		--conf "spark.driver.bindAddress=127.0.0.1" \
+		--conf "spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension" \
 		--conf "spark.connect.extensions.relation.classes=org.apache.spark.sql.connect.delta.DeltaRelationPlugin" \
 		--conf "spark.connect.extensions.command.classes=org.apache.spark.sql.connect.delta.DeltaCommandPlugin" \
-        --conf "spark.sql.catalog.spark_catalog=$(UC_DOM).spark.UCSingleCatalog" \
-        --conf "spark.sql.catalog.unityxt=$(UC_DOM).spark.UCSingleCatalog" \
-        --conf "spark.sql.catalog.unityxt.uri=http://localhost:8080" \
-        --conf "spark.sql.catalog.unityxt.token=" \
-        --conf "spark.sql.defaultCatalog=unityxt"
+		--conf "spark.sql.catalog.spark_catalog=$(UC_DOM).spark.UCSingleCatalog" \
+		--conf "spark.sql.catalog.unityxt=$(UC_DOM).spark.UCSingleCatalog" \
+		--conf "spark.sql.catalog.unityxt.uri=http://localhost:8080" \
+		--conf "spark.sql.catalog.unityxt.token=" \
+		--conf "spark.sql.defaultCatalog=unityxt"
 	@echo "In order to stop the Spark Connect (SC) server: make stop-sc"
 
 check-sc: ## Check whether Spark Connect (SC) runs
-	@$(eval IS_SC_RUNNING=$(shell ps -ax|grep "class org.apache.spark.sql.connect.service.SparkConnectServer" | grep -o "Spark Connect"))
-	@if [ "$(IS_SC_RUNNING)" == "Spark Connect Spark Connect" ]; then \
+	@if pgrep -f "org.apache.spark.sql.connect.service.SparkConnectServer" >/dev/null 2>&1; then \
 		echo "Spark Connect (SC) seems to be running"; \
 	else \
 		echo "Spark Connect (SC) does not seem to be running"; \
@@ -213,7 +217,7 @@ check-sc: ## Check whether Spark Connect (SC) runs
 
 stop-sc: ## Stop Spark Connect (SC)
 	@echo "Stopping Spark Connect (SC)"
-	@stop-connect-server.sh
+	@"$(SPARK_SBIN)/stop-connect-server.sh"
 
 ## Checkers
 
@@ -261,18 +265,18 @@ check-uc-hard: ## Check the content of Unity Catalog (UC). Exit if not found
 # pyspark --remote $(SC_URL) --packages "io.delta:$(DL_SC_CLT_JAR),$(PB_DOM):$(PB_JAR)"
 check-database-sc: init-log-dir ## Check the table on Spark Connect (SC)
 	@echo "Check the logs/check_database_sc.log log file for details"
-	@python src/001_scd2_w_delta/sc-select-dim-customer-limit10.py \
+	@$(UV) run python src/001_scd2_w_delta/sc-select-dim-customer-limit10.py \
 		> logs/check_database_sc.log 2>&1
 	@grep -v "^I00" logs/check_database_sc.log
 
 check-database-uc: init-log-dir ## Check the table on Unity Catalog (UC)
 	@echo "Check the logs/check_database_uc.log log file for details"
-	@python src/001_scd2_w_delta/uc-select-dim-customer-limit10.py
+	@SPARK_LOCAL_IP=127.0.0.1 $(UV) run python src/001_scd2_w_delta/uc-select-dim-customer-limit10.py
 
 # pyspark --remote $(SC_URL) --packages "io.delta:$(DL_SC_CLT_JAR),$(PB_DOM):$(PB_JAR)"
 check-database-sc-w-uc: init-log-dir ## Check the table on Spark Connect (SC), itself connected to UC
 	@echo "Check the logs/check_database_sc_w_uc.log log file for details"
-	@python src/001_scd2_w_delta/sc-w-uc-select-dim-customer-limit10.py \
+	@$(UV) run python src/001_scd2_w_delta/sc-w-uc-select-dim-customer-limit10.py \
 		> logs/check_database_sc_w_uc.log 2>&1
 	@grep -v "^I00" logs/check_database_sc_w_uc.log
 
@@ -291,11 +295,11 @@ build: ## Build the software artifact (wheel)
 #
 browse-database: ## Check the Delta tables - Python version
 	@$(MAKE) check-database
-	@python < src/001_scd2_w_delta/select-dim-customer-limit10.py
+	@SPARK_LOCAL_IP=127.0.0.1 $(UV) run python < src/001_scd2_w_delta/select-dim-customer-limit10.py
 
 browse-database-sql: ## Browse the Delta tables - SQL version
 	@$(MAKE) check-database
-	@spark-sql \
+	@SPARK_LOCAL_IP=127.0.0.1 $(UV) run spark-sql \
 		--packages io.delta:$(DL_JAR) \
 	  	--conf "spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension" \
 	  	--conf "spark.sql.catalog.spark_catalog=$(DL_SQL_DOM).DeltaCatalog" \
@@ -306,61 +310,61 @@ browse-uc: ## Browse the content of Unity Catalog (UC)
 
 #
 test-ingest-datasets-simple: ## Test the ingestion of the customer-related datasets (initial and full snapshot) - Simple version
-	@pytest src/001_scd2_w_delta/test_001_delta_simple.py
+	@SPARK_LOCAL_IP=127.0.0.1 $(UV) run pytest src/001_scd2_w_delta/test_001_delta_simple.py -v
 
 ingest-datasets-simple: ## Ingest the customer-related datasets (initial and full snapshot) - Simple version
 	@$(MAKE) check-database
 	@echo "Merging datasets into the table. Check logs/merge_customer_001_simple.log"
 	@mkdir -p logs
-	time python src/001_scd2_w_delta/jobs/merge_customer_001_simple.py \
+	time SPARK_LOCAL_IP=127.0.0.1 $(UV) run python src/001_scd2_w_delta/jobs/merge_customer_001_simple.py \
 		> logs/merge_customer_001_simple.log 2>&1
 	@$(MAKE) check-database
 
 test-ingest-datasets-uc-only: ## Test the ingestion of the customer-related datasets (initial and full snapshot) - Version for UC only
-	@pytest src/001_scd2_w_delta/test_002_delta_uc_only.py
+	@SPARK_LOCAL_IP=127.0.0.1 $(UV) run pytest src/001_scd2_w_delta/test_002_delta_uc_only.py -v
 
 ingest-datasets-uc-only: ## Ingest the customer-related datasets (initial and full snapshot) - Version for UC only
 	@$(MAKE) check-uc-hard
 	@echo "Merging datasets into the table. Check logs/merge_customer_002_uc_only.log"
 	@mkdir -p logs
-	time python src/001_scd2_w_delta/jobs/merge_customer_002_uc_only.py \
+	time SPARK_LOCAL_IP=127.0.0.1 $(UV) run python src/001_scd2_w_delta/jobs/merge_customer_002_uc_only.py \
 		> logs/merge_customer_002_uc_only.log 2>&1
 	@$(MAKE) check-uc
 	@echo "Hint for next step: make browse-uc"
 
 # pyspark --remote $(SC_URL) --packages "io.delta:$(DL_SC_CLT_JAR),$(PB_DOM):$(PB_JAR)"
 test-ingest-datasets-sc-only: ## Test the ingestion of the customer-related datasets (initial and full snapshot) - Version for SC only
-	@pytest src/001_scd2_w_delta/test_003_delta_sc_only.py 2> /dev/null
+	@$(UV) run pytest src/001_scd2_w_delta/test_003_delta_sc_only.py -v
 
 # pyspark --remote $(SC_URL) --packages "io.delta:$(DL_SC_CLT_JAR),$(PB_DOM):$(PB_JAR)"
 ingest-datasets-sc-only: init-log-dir ## Ingest the customer-related datasets (initial and full snapshot) - Version for SC only
 	@echo "Merging datasets into the table on SC. Check logs/merge_customer_003_sc_only.log"
-	time python src/001_scd2_w_delta/jobs/merge_customer_003_sc_only.py \
+	time $(UV) run python src/001_scd2_w_delta/jobs/merge_customer_003_sc_only.py \
 		> logs/merge_customer_003_sc_only.log 2>&1
 
 # pyspark --remote $(SC_URL) --packages "io.delta:$(DL_SC_CLT_JAR),$(PB_DOM):$(PB_JAR)"
 test-ingest-datasets-sc-w-uc: ## Test the ingestion of the customer-related datasets (initial and full snapshot) - Version for SC with UC
-	@pytest src/001_scd2_w_delta/test_004_delta_sc_w_uc.py 2> /dev/null
+	@$(UV) run pytest src/001_scd2_w_delta/test_004_delta_sc_w_uc.py -v
 
 # pyspark --remote $(SC_URL) --packages "io.delta:$(DL_SC_CLT_JAR),$(PB_DOM):$(PB_JAR)"
 ingest-datasets-sc-w-uc: ## Ingest the customer-related datasets (initial and full snapshot) - Version for SC with UC
 	@$(MAKE) check-uc-hard
 	@echo "Check logs/merge_customer_004_sc_w_uc.log"
 	@mkdir -p logs
-	time python src/001_scd2_w_delta/jobs/merge_customer_004_sc_w_uc.py \
+	time $(UV) run python src/001_scd2_w_delta/jobs/merge_customer_004_sc_w_uc.py \
 		> logs/merge_customer_004_sc_w_uc.log 2>&1
 	@$(MAKE) check-uc
 	@echo "Hint for next step: make browse-uc"
 
 test-ingest-jde-e1-scd2: ## Test the JDE E1 (F0901 & F0911) SCD2 pipelines
-	@SPARK_LOCAL_IP=127.0.0.1 pytest src/001_scd2_w_delta/test_005_jde_e1_scd2.py
+	@SPARK_LOCAL_IP=127.0.0.1 $(UV) run pytest src/001_scd2_w_delta/test_005_jde_e1_scd2.py -v
 
 ingest-jde-e1-simple: ## Run JDE E1 (F0901 + F0911) SCD2 ingestion locally
-	@SPARK_LOCAL_IP=127.0.0.1 python src/001_scd2_w_delta/jobs/merge_jde_e1_f0911_simple.py
+	@SPARK_LOCAL_IP=127.0.0.1 $(UV) run python src/001_scd2_w_delta/jobs/merge_jde_e1_f0911_simple.py
 
-sdp-run-sc-w-uc: ## Run the SDP pipeline - Version for SC with UC
+sdp-run-sc-w-uc: init-log-dir ## Run the SDP pipeline - Version for SC with UC
 	@echo "Running the SDP pipeline in sdp-005-sc-w-uc/"
 	@echo "Check logs in logs/merge_customer_005_sdp_sc_w_uc.log"
-	@cd sdp-005-sc-w-uc; \
-	spark-pipelines run --remote $(SC_URL) \
+	@cd sdp-005-sc-w-uc && \
+	SPARK_LOCAL_IP=127.0.0.1 $(UV) run spark-pipelines run --remote $(SC_URL) \
 		> ../logs/merge_customer_005_sdp_sc_w_uc.log 2>&1
