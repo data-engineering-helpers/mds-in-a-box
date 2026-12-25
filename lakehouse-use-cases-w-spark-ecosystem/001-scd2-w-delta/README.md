@@ -52,7 +52,9 @@ tutorial features those components through a few variations:
   * PySpark script:
   [`merge_customer_004_sc_w_uc.py` script](src/001_scd2_w_delta/jobs/merge_customer_004_sc_w_uc.py)
 * **JDE EnterpriseOne (`F0901` + `F0911`) SCD2 & Spark 4.3+ `AUTO CDC` (`track_history_except_column_list`):**
-  * Batch/Delta merge script & tests:
+  * Lightweight checked-in comma-delimited CSV samples (GitHub-renderable):
+  [`samples/jde_e1/`](samples/jde_e1/README.md) (`bck-sys=<id>/extract-year=YYYY/extract-month=MM/extract-day=DD/e1-f0911-<bck-sys>-{init,inc}-YYYY-MM-DD-NNNNNN.csv`, reserving **delta** strictly for Delta Lake)
+  * Batch/Delta Lake merge script & tests (covering both `samples/jde_e1/` and generated heavier CSVs from `000-data-setup`):
   [`merge_jde_e1_f0911_simple.py`](src/001_scd2_w_delta/jobs/merge_jde_e1_f0911_simple.py),
   [`merge_jde_e1_f0911_uc_only.py`](src/001_scd2_w_delta/jobs/merge_jde_e1_f0911_uc_only.py), and
   [`test_005_jde_e1_scd2.py`](src/001_scd2_w_delta/test_005_jde_e1_scd2.py)

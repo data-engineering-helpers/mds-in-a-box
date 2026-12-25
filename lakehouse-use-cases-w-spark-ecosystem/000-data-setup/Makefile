@@ -52,9 +52,9 @@ init-datasets: ## Generate sample datasets (dim_customer and JDE E1)
 init-jde-datasets: ## Generate only the synthetic JDE E1 (F0901 & F0911) sample datasets
 	@uv run python src/000_data_setup/generate_jde_e1_datasets.py --data-root $(DATA_JDE_DIR)
 
-check-jde-datasets: ## Analyze generated JDE E1 Parquet datasets
-	uv run datanomy $(DATA_JDE_DIR)/e1_f0901/full1/extraction_date=*/part*.parquet
-	uv run datanomy $(DATA_JDE_DIR)/e1_f0911/init/extract_date=*/part*.parquet
+check-jde-datasets: ## Analyze generated JDE E1 CSV datasets
+	@find $(DATA_JDE_DIR) -name "*.csv" | sort
+	@head -n 5 $(DATA_JDE_DIR)/e1_f0901/full1/e1-f0901-full-*.csv
 
 check-dataset-init: ## Analyze the initial snapshot data set
 	uv run datanomy $(DATA_CUST_DIR)/init/extraction_date=*/part*.parquet

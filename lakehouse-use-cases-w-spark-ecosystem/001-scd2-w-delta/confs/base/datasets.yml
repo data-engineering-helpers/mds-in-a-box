@@ -64,9 +64,9 @@ merge_jde_e1_f0911_simple:
   inputs:
     f0901_full: ../data/jde_e1/e1_f0901/full2
     f0911_init: ../data/jde_e1/e1_f0911/init
-    f0911_deltas:
-      - ../data/jde_e1/e1_f0911/delta1
-      - ../data/jde_e1/e1_f0911/delta2
+    f0911_inc:
+      - ../data/jde_e1/e1_f0911/inc1
+      - ../data/jde_e1/e1_f0911/inc2
 
 merge_jde_e1_f0911_uc_only:
   table: unityxt.bronze.f_e1_f0911_scd2
@@ -74,6 +74,6 @@ merge_jde_e1_f0911_uc_only:
   inputs:
     f0901_full: ../data/jde_e1/e1_f0901/full2
     f0911_init: ../data/jde_e1/e1_f0911/init
-    f0911_deltas:
-      - ../data/jde_e1/e1_f0911/delta1
-      - ../data/jde_e1/e1_f0911/delta2
+    f0911_inc:
+      - ../data/jde_e1/e1_f0911/inc1
+      - ../data/jde_e1/e1_f0911/inc2
