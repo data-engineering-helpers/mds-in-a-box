@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 
 [[package]]
@@ -37,9 +37,9 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "delta-spark" },
+    { name = "delta-spark", specifier = "==4.5.0" },
     { name = "packaging" },
-    { name = "pyspark" },
+    { name = "pyspark", specifier = "==4.3.0" },
     { name = "ruff" },
     { name = "setuptools" },
     { name = "toml" },
@@ -164,15 +164,15 @@ wheels = [
 
 [[package]]
 name = "delta-spark"
-version = "4.2.0"
+version = "4.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "importlib-metadata" },
     { name = "pyspark" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/37/e4/dcf0afa219bc454d5edab65a4defd4dc90e196fdb8c6fb5156ec6d7fc468/delta_spark-4.2.0.tar.gz", hash = "sha256:198079cf74ee40788895a73111900095ebaed2c631205315868b4406c521e0d5", size = 45896, upload-time = "2026-04-10T23:31:30.102Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c6/7f/eefefec7e1aeee4601add0935cae1539b8d7aef60c7e9873a7a661e06730/delta_spark-4.5.0.tar.gz", hash = "sha256:39af4774fc737a2fb9a295d5b6b83494631deaf42d4fdffc1370bfa0080b984e", size = 46830, upload-time = "2026-12-12T02:02:44.376Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0a/86/766c7cb36a5209c09222be74bad9c047da22690c8e562fab4be29b6a5776/delta_spark-4.2.0-py3-none-any.whl", hash = "sha256:46327eaeb50915aec3b66bb4ab8fb8db7f90774f2a3bb65bb859333cedc6ef8f", size = 53929, upload-time = "2026-04-10T23:31:28.884Z" },
+    { url = "https://files.pythonhosted.org/packages/49/03/49f45bfaf7df511a662d1edb8209773032257b34a09a370b667d15b7b36e/delta_spark-4.5.0-py3-none-any.whl", hash = "sha256:0c667f9ef4bf2952d687b6fa7a9f6ab8d6e103e3adb67361500a5081237bd021", size = 54969, upload-time = "2026-12-12T02:02:43.2Z" },
 ]
 
 [[package]]
@@ -446,12 +446,12 @@ wheels = [
 
 [[package]]
 name = "pyspark"
-version = "4.1.1"
+version = "4.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "py4j" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/19/bf/58ee13add151469c25825b7125bbf62c3bdcec05eec4d458fcb5c5516066/pyspark-4.1.1.tar.gz", hash = "sha256:77f78984aa84fbe865c717dd37b49913b4e5c97d76ef6824f932f1aefa6621ec", size = 455359625, upload-time = "2026-01-09T09:38:38.28Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/46/b2/4e28aaffe28db4745ac5df3ee9115719c1b5da5cce4106bee99c82d1eb2c/pyspark-4.3.0.tar.gz", hash = "sha256:e8c517948eff7088a7aa07449aa8eafa4a15a8d50319de2525a6fd26622476c6", size = 455910862, upload-time = "2026-10-30T15:30:57.079Z" }
 
 [[package]]
 name = "pywin32-ctypes"

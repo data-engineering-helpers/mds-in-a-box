@@ -3,6 +3,7 @@ derby.log
 metastore_db/
 spark-warehouse/
 dim_customer/
+data/
 
 # Python
 .venv/

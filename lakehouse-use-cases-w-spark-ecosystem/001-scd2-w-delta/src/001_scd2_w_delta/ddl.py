@@ -12,9 +12,9 @@ import pyspark.sql.functions as F
 import delta.tables as dt
 
 #
-k_spark_version = "4.2"
+k_spark_version = "4.3"
 k_scala_version = "2.13"
-k_dl_version = "4.4.1"
+k_dl_version = "4.5.0"
 k_dl_jar_package = f"io.delta:delta-spark_{k_spark_version}_{k_scala_version}:{k_dl_version}"
 
 #
@@ -57,6 +57,8 @@ partitioned by (extraction_date)
 def getSparkSession() -> SparkSession:
     spark = (
         SparkSession.builder.appName("scd2-app")
+        .config("spark.driver.host", "127.0.0.1")
+        .config("spark.driver.bindAddress", "127.0.0.1")
         .config("spark.jars.packages", k_dl_jar_package)
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog",

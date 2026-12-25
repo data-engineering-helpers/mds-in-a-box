@@ -10,14 +10,14 @@ import delta.tables as dt
 from jobs import merge_customer_002_uc_only
 
 #
-k_spark_version = "4.2"
+k_spark_version = "4.3"
 k_scala_version = "2.13"
-k_dl_version = "4.4.1"
-k_uc_version = "0.7.0"
+k_dl_version = "4.5.0"
+k_uc_version = "0.8.0"
 
 #
 k_dl_jar_package = f"io.delta:delta-spark_{k_spark_version}_{k_scala_version}:{k_dl_version}"
-k_uc_jar_package = f"io.unitycatalog:unitycatalog-spark_{k_scala_version}:{k_uc_version}"
+k_uc_jar_package = f"io.unitycatalog:unitycatalog-spark_{k_spark_version}_{k_scala_version}:{k_uc_version}"
 k_all_jars = f"{k_dl_jar_package},{k_uc_jar_package}"
 
 #

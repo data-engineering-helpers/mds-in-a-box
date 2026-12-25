@@ -57,3 +57,23 @@ merge_customer_004_sc_w_uc:
       format: parquet
       partition_column: extraction_date
       partition_strategy: latest
+
+merge_jde_e1_f0911_simple:
+  table: bronze.f_e1_f0911_scd2
+  f0901_table: bronze.e1_f0901
+  inputs:
+    f0901_full: ../data/jde_e1/e1_f0901/full2
+    f0911_init: ../data/jde_e1/e1_f0911/init
+    f0911_deltas:
+      - ../data/jde_e1/e1_f0911/delta1
+      - ../data/jde_e1/e1_f0911/delta2
+
+merge_jde_e1_f0911_uc_only:
+  table: unityxt.bronze.f_e1_f0911_scd2
+  f0901_table: unityxt.bronze.e1_f0901
+  inputs:
+    f0901_full: ../data/jde_e1/e1_f0901/full2
+    f0911_init: ../data/jde_e1/e1_f0911/init
+    f0911_deltas:
+      - ../data/jde_e1/e1_f0911/delta1
+      - ../data/jde_e1/e1_f0911/delta2

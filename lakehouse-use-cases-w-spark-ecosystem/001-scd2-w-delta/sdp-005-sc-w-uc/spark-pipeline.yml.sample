@@ -1,6 +1,13 @@
 
 name: sdp-005-sc-w-uc
-storage: file://<some-absolute-path>/ks-cheat-sheets/data-processing/spark/examples/001-scd2-w-delta/sdp-005-sc-w-uc/pipeline-storage
+# Must be an absolute URI with scheme (e.g. file://, s3a://) in Spark 4.3+:
+storage: file:///tmp/sdp-005-sc-w-uc/pipeline-storage
+catalog: unityxt
+database: bronze
+configuration:
+  spark.sql.catalog.unityxt: io.unitycatalog.spark.UCSingleCatalog
+  spark.sql.catalog.unityxt.uri: http://localhost:8080
+  spark.sql.catalog.unityxt.token: ""
 libraries:
   - glob:
       include: transformations/**

@@ -19,8 +19,9 @@ dependencies = [
 [dependency-groups]
 dev = [
   "packaging",
-  "pyspark[connect,sql,pipelines,pandas_on_spark]==4.2.0",
-  "delta-spark==4.4.1",
+  "pyspark[connect,sql,pipelines,pandas_on_spark]==4.3.0",
+  "delta-spark==4.5.0",
+  "pytest",
   "ruff",
   "setuptools",
   "toml",
@@ -32,6 +33,8 @@ lint = [
 
 [project.scripts]
 merge_customer_001_simple = "001_scd2_w_delta.jobs.merge_customer_001_simple:main"
+merge_jde_e1_f0911_simple = "001_scd2_w_delta.jobs.merge_jde_e1_f0911_simple:main"
+merge_jde_e1_f0911_uc_only = "001_scd2_w_delta.jobs.merge_jde_e1_f0911_uc_only:main"
 
 [build-system]
 requires = ["uv_build<0.12"]

@@ -9,14 +9,14 @@ PYTHON_VERSION := 3.12
 # Scala - Only the minor version has to be specified
 SCALA_VERSION := 2.13
 # Apache Spark - https://spark.apache.org/downloads.html
-SPARK_VERSION := 4.1.1
+SPARK_VERSION := 4.3.0
 $(eval SPARK_MINOR_VERSION=$(shell echo $(SPARK_VERSION)|cut -d'.' -f1,2))
 # Spark Connect (SC)
 SC_DOM := org.apache.spark
 SC_JAR := $(strip spark-connect_$(SCALA_VERSION):$(SPARK_VERSION))
 SC_URL = sc://localhost:15002
 # Delta Lake (DL) - https://github.com/delta-io/delta/releases
-DL_VERSION := 4.3.0
+DL_VERSION := 4.5.0
 DL_JAR := $(strip delta-spark_$(SPARK_MINOR_VERSION)_$(SCALA_VERSION):$(DL_VERSION))
 DL_SC_SVR_JAR := $(strip delta-connect-server_$(SPARK_MINOR_VERSION)_$(SCALA_VERSION):$(DL_VERSION))
 DL_SC_CLT_JAR := $(strip delta-connect-client_$(SPARK_MINOR_VERSION)_$(SCALA_VERSION):$(DL_VERSION))
@@ -25,17 +25,17 @@ DL_SQL_DOM := org.apache.spark.sql.delta.catalog
 ## All versions: https://mvnrepository.com/artifact/com.google.protobuf/protobuf-java
 ## PB with Delta Connect: https://docs.delta.io/delta-spark-connect/
 ## Check the POM file of the delta-spark-common JAR, eg
-## https://repo1.maven.org/maven2/io/delta/delta-connect-common_4.1_2.13/4.3.0/delta-connect-common_4.1_2.13-4.3.0.pom
+## https://repo1.maven.org/maven2/io/delta/delta-connect-common_4.3_2.13/4.5.0/delta-connect-common_4.3_2.13-4.5.0.pom
 ## https://repo1.maven.org/maven2/com/google/protobuf/protobuf-java/
 PB_DOM := com.google.protobuf
-PB_VERSION := 3.25.1 # 3.24.4
+PB_VERSION := 3.24.4
 PB_JAR := $(strip protobuf-java:$(PB_VERSION))
 # Unity Catalog (UC)
 ## UC releases: https://github.com/unitycatalog/unitycatalog/releases
-## UC rollover: https://github.com/unitycatalog/unitycatalog/blob/main/version.sbt
-UC_VERSION := 0.5.0-SNAPSHOT
+## Note: UC >=0.6 publishes Spark-minor-versioned artifacts: unitycatalog-spark_<sparkMinor>_<scala>
+UC_VERSION := 0.8.0
 UC_DOM := io.unitycatalog
-UC_JAR := unitycatalog-spark_$(SCALA_VERSION):$(UC_VERSION)
+UC_JAR := unitycatalog-spark_$(SPARK_MINOR_VERSION)_$(SCALA_VERSION):$(UC_VERSION)
 UC_DIR := $(HOME)/dev/infra/unitycatalog
 # Dataset (dst) setup (stp) directory
 DSTSTP_DIR := ../000-data-setup
@@ -351,6 +351,12 @@ ingest-datasets-sc-w-uc: ## Ingest the customer-related datasets (initial and fu
 		> logs/merge_customer_004_sc_w_uc.log 2>&1
 	@$(MAKE) check-uc
 	@echo "Hint for next step: make browse-uc"
+
+test-ingest-jde-e1-scd2: ## Test the JDE E1 (F0901 & F0911) SCD2 pipelines
+	@SPARK_LOCAL_IP=127.0.0.1 pytest src/001_scd2_w_delta/test_005_jde_e1_scd2.py
+
+ingest-jde-e1-simple: ## Run JDE E1 (F0901 + F0911) SCD2 ingestion locally
+	@SPARK_LOCAL_IP=127.0.0.1 python src/001_scd2_w_delta/jobs/merge_jde_e1_f0911_simple.py
 
 sdp-run-sc-w-uc: ## Run the SDP pipeline - Version for SC with UC
 	@echo "Running the SDP pipeline in sdp-005-sc-w-uc/"

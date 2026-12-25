@@ -20,8 +20,8 @@ dependencies = [
 [dependency-groups]
 dev = [
   "packaging",
-  "pyspark",
-  "delta-spark",
+  "pyspark==4.3.0",
+  "delta-spark==4.5.0",
   "ruff",
   "setuptools",
   "toml",
@@ -33,6 +33,7 @@ lint = [
 
 [project.scripts]
 generate_customer_datasets_job = "generate_customer_datasets:main"
+generate_jde_e1_datasets_job = "000_data_setup.generate_jde_e1_datasets:main"
 
 [build-system]
 requires = ["uv_build<0.12"]

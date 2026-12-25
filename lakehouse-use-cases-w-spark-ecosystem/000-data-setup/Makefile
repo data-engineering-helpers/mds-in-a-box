@@ -4,10 +4,11 @@
 
 PYTHON_VERSION := 3.12
 SCALA_VERSION := 2.13
-SPARK_VERSION := 4.1.1
-DELTA_VERSION := 4.2.0
+SPARK_VERSION := 4.3.0
+DELTA_VERSION := 4.5.0
 DATA_DIR := ../data
 DATA_CUST_DIR := $(DATA_DIR)/dim_customer
+DATA_JDE_DIR := $(DATA_DIR)/jde_e1
 
 UV ?= uv
 
@@ -29,7 +30,8 @@ clean-install: ## Clean the project installation.
 clean-datasets: ## Clean generated datasets
 	rm -rf $(DATA_CUST_DIR)/init $(DATA_CUST_DIR)/inc1 \
 		$(DATA_CUST_DIR)/full1 $(DATA_CUST_DIR)/full2 \
-		$(DATA_CUST_DIR)/delta1 $(DATA_CUST_DIR)/delta2
+		$(DATA_CUST_DIR)/delta1 $(DATA_CUST_DIR)/delta2 \
+		$(DATA_JDE_DIR)
 
 cleaners: clean-logs clean-python clean-package clean-install clean-datasets ## Clean everything
 
@@ -41,10 +43,18 @@ init-pyspark: ## Install PySpark and Delta Lake in the current Python environmen
 	python -mpip install --force-reinstall \
 		pyspark==$(SPARK_VERSION) delta-spark==$(DELTA_VERSION)
 
-init-datasets: ## Generate sample datasets
+init-datasets: ## Generate sample datasets (dim_customer and JDE E1)
 	@uv run python src/000_data_setup/generate_customer_datasets.py
-	@echo "Customer data source generated in $(DATA_CUST_DIR)/"
-	@command -v tree > /dev/null && tree $(DATA_CUST_DIR)/ || echo "The tree command does not seem to be installed. Please install it to analyze the content of the local file-system"
+	@uv run python src/000_data_setup/generate_jde_e1_datasets.py --data-root $(DATA_JDE_DIR)
+	@echo "Customer and JDE E1 data sources generated in $(DATA_DIR)/"
+	@command -v tree > /dev/null && tree $(DATA_CUST_DIR)/ $(DATA_JDE_DIR)/ || echo "The tree command does not seem to be installed. Please install it to analyze the content of the local file-system"
+
+init-jde-datasets: ## Generate only the synthetic JDE E1 (F0901 & F0911) sample datasets
+	@uv run python src/000_data_setup/generate_jde_e1_datasets.py --data-root $(DATA_JDE_DIR)
+
+check-jde-datasets: ## Analyze generated JDE E1 Parquet datasets
+	uv run datanomy $(DATA_JDE_DIR)/e1_f0901/full1/extraction_date=*/part*.parquet
+	uv run datanomy $(DATA_JDE_DIR)/e1_f0911/init/extract_date=*/part*.parquet
 
 check-dataset-init: ## Analyze the initial snapshot data set
 	uv run datanomy $(DATA_CUST_DIR)/init/extraction_date=*/part*.parquet

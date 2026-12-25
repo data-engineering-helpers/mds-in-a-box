@@ -37,12 +37,19 @@ make cleaners
 make init update
 ```
 
-* Generate the sample snapshots and delta data-sets (it creates Parquet files
-  for `init`, `full1`, `full2`, `delta1`, and `delta2`, partitioned by
-  `extraction_date`):
+* Generate the sample snapshots and delta data-sets (customer `init`, `full1`,
+  `full2`, `delta1`, `delta2`, plus JD Edwards EnterpriseOne `e1_f0901` and
+  `e1_f0911` batches):
 
 ```bash
 make init-datasets
+```
+
+* Generate or inspect only the JDE E1 (`F0901` & `F0911`) datasets:
+
+```bash
+make init-jde-datasets
+make check-jde-datasets
 ```
 
 * Analyze the generated data-sets with Datanomy:

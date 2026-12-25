@@ -51,6 +51,23 @@ tutorial features those components through a few variations:
 * Integration with Spark Connect, itself using Unity Catalog (UC)
   * PySpark script:
   [`merge_customer_004_sc_w_uc.py` script](src/001_scd2_w_delta/jobs/merge_customer_004_sc_w_uc.py)
+* **JDE EnterpriseOne (`F0901` + `F0911`) SCD2 & Spark 4.3+ `AUTO CDC` (`track_history_except_column_list`):**
+  * Batch/Delta merge script & tests:
+  [`merge_jde_e1_f0911_simple.py`](src/001_scd2_w_delta/jobs/merge_jde_e1_f0911_simple.py),
+  [`merge_jde_e1_f0911_uc_only.py`](src/001_scd2_w_delta/jobs/merge_jde_e1_f0911_uc_only.py), and
+  [`test_005_jde_e1_scd2.py`](src/001_scd2_w_delta/test_005_jde_e1_scd2.py)
+  * Declarative Spark 4.3 `AUTO CDC` Type 2 flow (`sdp-005-sc-w-uc`):
+  [`jde_e1_f0911_auto_cdc.py`](sdp-005-sc-w-uc/transformations/jde_e1_f0911_auto_cdc.py)
+
+> **Stack Versions (verified):** Apache Spark `4.3.0`, Delta Lake `4.5.0`
+> (`io.delta:delta-spark_4.3_2.13:4.5.0`), and Unity Catalog `0.8.0`
+> (`io.unitycatalog:unitycatalog-spark_4.3_2.13:0.8.0`). Note that native
+> Spark 4.3 `AUTO CDC` requires a DSv2 `SupportsRowLevelOperations` target
+> connector (see the [Spark 4.3 SDP Programming Guide](https://spark.apache.org/docs/latest/declarative-pipelines-programming-guide.html#scd-type-2-keeping-history));
+> locally on Delta 4.5.0, enabling `DeltaV2TransactionalCatalog` unlocks DSv2
+> registration, while `AUTO CDC`'s internal auxiliary-table `MERGE` currently
+> hits a Spark/Delta Catalyst `MISSING_ATTRIBUTES` issue during execution —
+> use `DeltaTable.merge()` (`make test-ingest-jde-e1-scd2`) for local Delta SCD2 execution, or Apache Iceberg / Databricks Lakeflow for full `AUTO CDC` execution.
 
 Each variation is detailed in the [_Getting started_ section](#getting-started)
 below.
