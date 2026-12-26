@@ -580,15 +580,21 @@ make clean-uc-all
 python -mpip install "pyspark[connect,sql,pipelines,pandas_on_spark]" delta-spark
 ```
 
-* Still just for reference, the directory with the SDP pipeline, namely
+* Still just for reference, the directory with the SDP pipeline for the basic
+  examples, namely
   [`sdp-005-sc-w-uc`](https://github.com/data-engineering-helpers/ks-cheat-sheets/blob/main/data-processing/spark/examples/001-scd2-w-delta/sdp-005-sc-w-uc/),
   has been created with the following command:
-  `spark-pipelines init --name sdp-005-sc-w-uc`
+  `uv run spark-pipelines init --name sdp-005-sc-w-uc`
 
-* If needed, copy the
+* If needed, copy the SDP sample specification files into the Git-ignored
+  files (without the `.sample` suffix) and change the `storage` value to reflect
+  your setup
+  * Basci examples:
   [`sdp-005-sc-w-uc/spark-pipeline.yml.sample` specification file](https://github.com/data-engineering-helpers/ks-cheat-sheets/blob/main/data-processing/spark/examples/001-scd2-w-delta/sdp-005-sc-w-uc/)
-  into the Git-ignored `sdp-005-sc-w-uc/spark-pipeline.yml` file and change
-  the `storage` value to reflect your setup
+  * JDE E1 for SC and UC:
+  [`sdp-006-jde-e1-scd2/spark-pipeline.yml.sample` specification file](https://github.com/data-engineering-helpers/ks-cheat-sheets/blob/main/data-processing/spark/examples/001-scd2-w-delta/sdp-006-jde-e1-scd2/)
+  * JDE E1 for Spark 4.3:
+  [`sdp-007-jde-e1-auto-cdc/spark-pipeline.yml.sample` specification file](https://github.com/data-engineering-helpers/ks-cheat-sheets/blob/main/data-processing/spark/examples/001-scd2-w-delta/sdp-007-jde-e1-auto-cdc/)
 
 * If not already done so, in a dedicated Shell tab, start the UC server (knowing
   that `~/dev/infra/unitycatalog` is the directory where the
@@ -634,9 +640,32 @@ make start-sc-w-uc
 make check-sc
 ```
 
-* Launch the SDP pipeline:
+* Dry-run the SDP pipeline for the basic examples (`sdp-005-sc-w-uc/` directory):
 
 ```bash
-make sdp-run-sc-w-uc
+make sdp-dry-run-sc-w-uc-examples
 ```
 
+* Launch the SDP pipeline for the basic examples (`sdp-005-sc-w-uc/` directory):
+
+```bash
+make sdp-run-sc-w-uc-examples
+```
+
+* Dry-run the SDP pipeline for the JDE E1 datasets (`sdp-006-jde-e1-scd2/` directory):
+
+```bash
+make sdp-dry-run-sc-w-uc-jde-e1
+```
+
+* Launch the SDP pipeline for the basic examples (`sdp-006-jde-e1-scd2/` directory):
+
+```bash
+make sdp-run-sc-w-uc-jde-e1
+```
+
+* Dry-run the SDP pipeline for the JDE E1 datasets with only Spark 4.3 (`sdp-007-jde-e1-auto-cdc/` directory):
+
+```bash
+make sdp-dry-run-jde-e1-auto-cdc
+```
