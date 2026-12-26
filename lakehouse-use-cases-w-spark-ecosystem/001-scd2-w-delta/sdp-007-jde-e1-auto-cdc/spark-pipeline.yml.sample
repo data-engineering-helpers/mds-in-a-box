@@ -1,0 +1,18 @@
+# Native Spark 4.3 AUTO CDC reference pipeline (validates via spark-pipelines dry-run;
+# runtime execution requires a DSv2 SupportsRowLevelOperations catalog such as Iceberg or Databricks Lakeflow;
+# for open-source Delta Lake 4.5 + Unity Catalog execution, see ../sdp-006-jde-e1-scd2/).
+name: sdp-007-jde-e1-auto-cdc
+# Must be an absolute URI with scheme (e.g. file://, s3a://) in Spark 4.3+:
+storage: file:///tmp/sdp-007-jde-e1-auto-cdc/pipeline-storage
+catalog: unityxt
+database: bronze
+configuration:
+  spark.sql.catalog.unityxt: io.unitycatalog.spark.UCSingleCatalog
+  spark.sql.catalog.unityxt.uri: http://localhost:8080
+  spark.sql.catalog.unityxt.token: ""
+  spark.sql.sources.default: delta
+libraries:
+  - glob:
+      include: transformations/jde_e1_f0911_auto_cdc.py
+  - glob:
+      include: transformations/jde_e1_f0911_auto_cdc.sql

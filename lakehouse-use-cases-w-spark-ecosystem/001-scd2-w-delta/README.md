@@ -58,8 +58,13 @@ tutorial features those components through a few variations:
   [`merge_jde_e1_f0911_simple.py`](src/001_scd2_w_delta/jobs/merge_jde_e1_f0911_simple.py),
   [`merge_jde_e1_f0911_uc_only.py`](src/001_scd2_w_delta/jobs/merge_jde_e1_f0911_uc_only.py), and
   [`test_005_jde_e1_scd2.py`](src/001_scd2_w_delta/test_005_jde_e1_scd2.py)
-  * Declarative Spark 4.3 `AUTO CDC` Type 2 flow (`sdp-005-sc-w-uc`):
-  [`jde_e1_f0911_auto_cdc.py`](sdp-005-sc-w-uc/transformations/jde_e1_f0911_auto_cdc.py)
+  * Runnable open-source SDP JDE E1 SCD2 pipeline (`sdp-006-jde-e1-scd2`, `@dp.table` streaming bronze + Python & SQL coalesced SCD2 Materialized Views workaround for Delta 4.5 + UC):
+  [`f0911_raw_stream.py`](sdp-006-jde-e1-scd2/transformations/f0911_raw_stream.py),
+  [`f0911_scd2_python.py`](sdp-006-jde-e1-scd2/transformations/f0911_scd2_python.py), and
+  [`f0911_scd2_sql.sql`](sdp-006-jde-e1-scd2/transformations/f0911_scd2_sql.sql) (`make sdp-run-jde-e1`)
+  * Declarative Spark 4.3 `AUTO CDC` Type 2 reference (`sdp-007-jde-e1-auto-cdc`, Python & SQL specs validated via `make sdp-dry-run-jde-e1-auto-cdc`):
+  [`jde_e1_f0911_auto_cdc.py`](sdp-007-jde-e1-auto-cdc/transformations/jde_e1_f0911_auto_cdc.py) and
+  [`jde_e1_f0911_auto_cdc.sql`](sdp-007-jde-e1-auto-cdc/transformations/jde_e1_f0911_auto_cdc.sql)
 
 > **Stack Versions (verified):** Apache Spark `4.3.0`, Delta Lake `4.5.0`
 > (`io.delta:delta-spark_4.3_2.13:4.5.0`, Spark Connect uses

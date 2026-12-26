@@ -1,22 +1,4 @@
-"""Apache Spark 4.3+ Declarative Pipelines (SDP) AUTO CDC SCD Type 2 example for JDE E1 F0911.
-
-Demonstrates ``dp.create_auto_cdc_flow`` with ``stored_as_scd_type=2`` and
-``track_history_except_column_list`` on standard comma-delimited CSV extracts partitioned by
-``bck-sys=<bck-sys-id>/extract-year=YYYY/extract-month=MM/extract-day=DD/`` so non-functional
-delivery refreshes (``export_date``, ``csv_filename``, ``csv_row_num``, ``extract_year``,
-``extract_month``, ``extract_day``) update in place without splitting SCD Type 2 history.
-
-References:
-- Apache Spark 4.3+ SDP Programming Guide (AUTO CDC & SCD Type 2):
-  https://spark.apache.org/docs/latest/declarative-pipelines-programming-guide.html#scd-type-2-keeping-history
-- Open Lakehouse / Lisa N. Cao PR commit:
-  https://github.com/lisancao/spark/blob/81ebf0d04f403f7510a33ce61ad6570786981df3/docs/declarative-pipelines-programming-guide.md#scd-type-2-keeping-history
-
-Runtime note:
-- ``AUTO CDC`` requires a catalog/table provider implementing DSv2
-  ``SupportsRowLevelOperations`` (such as Apache Iceberg or Databricks Lakeflow).
-- Validates cleanly via ``spark-pipelines dry-run``.
-"""
+"""JDE E1 F0911 Bronze streaming ingestion table for Spark 4.3 Declarative Pipelines."""
 
 from pathlib import Path
 
@@ -69,26 +51,3 @@ def f_e1_f0911_raw_stream() -> DataFrame:
         .withColumn("extract_month", F.regexp_extract(src_path, r"extract-month=(\d{2})", 1).cast("int"))
         .withColumn("extract_day", F.regexp_extract(src_path, r"extract-day=(\d{2})", 1).cast("int"))
     )
-
-
-dp.create_streaming_table(
-    name="f_e1_f0911_scd2_auto_cdc",
-    comment="JDE E1 F0911 SCD Type 2 history maintained via Spark 4.3 AUTO CDC",
-)
-
-dp.create_auto_cdc_flow(
-    target="f_e1_f0911_scd2_auto_cdc",
-    source="f_e1_f0911_raw_stream",
-    keys=["bck_sys", "gldgj", "glkco", "gldct", "gldoc", "gljeln", "gllt", "glextl"],
-    sequence_by="export_date",
-    stored_as_scd_type=2,
-    # Technical delivery columns update the open interval without splitting SCD2 history
-    track_history_except_column_list=[
-        "export_date",
-        "csv_filename",
-        "csv_row_num",
-        "extract_year",
-        "extract_month",
-        "extract_day",
-    ],
-)

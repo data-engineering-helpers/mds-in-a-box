@@ -1,0 +1,18 @@
+# Open-source Spark 4.3 + Delta 4.5 + Unity Catalog runnable JDE E1 F0911 SCD2 pipeline
+name: sdp-006-jde-e1-scd2
+# Must be an absolute URI with scheme (e.g. file://, s3a://) in Spark 4.3+:
+storage: file:///tmp/sdp-006-jde-e1-scd2/pipeline-storage
+catalog: unityxt
+database: bronze
+configuration:
+  spark.sql.catalog.unityxt: io.unitycatalog.spark.UCSingleCatalog
+  spark.sql.catalog.unityxt.uri: http://localhost:8080
+  spark.sql.catalog.unityxt.token: ""
+  spark.sql.sources.default: delta
+libraries:
+  - glob:
+      include: transformations/f0911_raw_stream.py
+  - glob:
+      include: transformations/f0911_scd2_python.py
+  - glob:
+      include: transformations/f0911_scd2_sql.sql

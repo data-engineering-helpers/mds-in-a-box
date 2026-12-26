@@ -362,9 +362,28 @@ test-ingest-jde-e1-scd2: ## Test the JDE E1 (F0901 & F0911) SCD2 pipelines
 ingest-jde-e1-simple: ## Run JDE E1 (F0901 + F0911) SCD2 ingestion locally
 	@SPARK_LOCAL_IP=127.0.0.1 $(UV) run python src/001_scd2_w_delta/jobs/merge_jde_e1_f0911_simple.py
 
-sdp-run-sc-w-uc: init-log-dir ## Run the SDP pipeline - Version for SC with UC
+sdp-run-sc-w-uc: init-log-dir ## Run the basic SDP pipeline in sdp-005-sc-w-uc/ (Python + SQL MVs)
 	@echo "Running the SDP pipeline in sdp-005-sc-w-uc/"
 	@echo "Check logs in logs/merge_customer_005_sdp_sc_w_uc.log"
+	@if [ ! -f sdp-005-sc-w-uc/spark-pipeline.yml ]; then cp sdp-005-sc-w-uc/spark-pipeline.yml.sample sdp-005-sc-w-uc/spark-pipeline.yml; fi
 	@cd sdp-005-sc-w-uc && \
 	SPARK_LOCAL_IP=127.0.0.1 $(UV) run spark-pipelines run --remote $(SC_URL) \
 		> ../logs/merge_customer_005_sdp_sc_w_uc.log 2>&1
+
+sdp-dry-run-jde-e1: ## Validate the runnable OSS JDE E1 SCD2 SDP pipeline (sdp-006-jde-e1-scd2)
+	@if [ ! -f sdp-006-jde-e1-scd2/spark-pipeline.yml ]; then cp sdp-006-jde-e1-scd2/spark-pipeline.yml.sample sdp-006-jde-e1-scd2/spark-pipeline.yml; fi
+	@cd sdp-006-jde-e1-scd2 && \
+	SPARK_LOCAL_IP=127.0.0.1 $(UV) run spark-pipelines dry-run --remote $(SC_URL)
+
+sdp-run-jde-e1: init-log-dir ## Run the OSS JDE E1 SCD2 SDP pipeline (Python + SQL MVs) on SC + UC
+	@echo "Running the JDE E1 SDP pipeline in sdp-006-jde-e1-scd2/"
+	@echo "Check logs in logs/jde_e1_006_sdp_sc_w_uc.log"
+	@if [ ! -f sdp-006-jde-e1-scd2/spark-pipeline.yml ]; then cp sdp-006-jde-e1-scd2/spark-pipeline.yml.sample sdp-006-jde-e1-scd2/spark-pipeline.yml; fi
+	@cd sdp-006-jde-e1-scd2 && \
+	SPARK_LOCAL_IP=127.0.0.1 $(UV) run spark-pipelines run --remote $(SC_URL) \
+		> ../logs/jde_e1_006_sdp_sc_w_uc.log 2>&1
+
+sdp-dry-run-jde-e1-auto-cdc: ## Validate the native Spark 4.3 AUTO CDC reference (Python + SQL, sdp-007-jde-e1-auto-cdc)
+	@if [ ! -f sdp-007-jde-e1-auto-cdc/spark-pipeline.yml ]; then cp sdp-007-jde-e1-auto-cdc/spark-pipeline.yml.sample sdp-007-jde-e1-auto-cdc/spark-pipeline.yml; fi
+	@cd sdp-007-jde-e1-auto-cdc && \
+	SPARK_LOCAL_IP=127.0.0.1 $(UV) run spark-pipelines dry-run --remote $(SC_URL)
