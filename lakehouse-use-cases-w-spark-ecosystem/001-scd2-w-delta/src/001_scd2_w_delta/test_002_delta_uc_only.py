@@ -3,6 +3,8 @@
 # File: https://github.com/data-engineering-helpers/ks-cheat-sheets/blob/main/data-processing/spark/examples/001-scd2-w-delta/src/001_scd2_w_delta/test_002_delta_uc_only.py
 #
 
+import os
+
 from pyspark.sql import SparkSession
 import pyspark.sql.functions as F
 import delta.tables as dt
@@ -21,7 +23,7 @@ k_uc_jar_package = f"io.unitycatalog:unitycatalog-spark_{k_spark_version}_{k_sca
 k_all_jars = f"{k_dl_jar_package},{k_uc_jar_package}"
 
 #
-k_uc_url = "http://localhost:8080"
+k_uc_url = os.environ.get("UC_URL", "http://localhost:8081")
 catalog_name = "unityxt"
 schema_name = "bronze"
 table_name = "dim_customer"

@@ -283,9 +283,24 @@ make browse-database
 
 ```bash
 pushd ~/dev/infra/unitycatalog
-bin/start-uc-server # Control-C to stop the server
+bin/start-uc-server --port 8081 # Control-C to stop the server
 popd
 ```
+
+Unity Catalog normally uses port 8080, which may already be occupied by an
+optional service such as SeaweedFS. These examples use port 8081 to avoid that
+conflict. If 8081 is also in use, choose another free port (for example, start
+the server with `--port 8082`), and set the matching URL in the shell where you
+run the Make targets or Python scripts:
+
+```bash
+export UC_URL=http://localhost:8082
+```
+
+Also update the Unity Catalog URIs in `confs/base/spark.yml` when using the
+Datanomy Spark configuration, and in each SDP `spark-pipeline.yml` used below;
+those files do not use `UC_URL`. Existing Git-ignored pipeline files are not
+replaced when the samples change, so update their URI even when using port 8081.
 
 * If not already done so, initialize the Unity Catalog with:
   * A `unityxt` (`xt` standing for extended, as that version of the catalog uses
@@ -472,7 +487,7 @@ make clean-database
 
 ```bash
 pushd ~/dev/infra/unitycatalog
-bin/start-uc-server # Control-C to stop the server
+bin/start-uc-server --port 8081 # Control-C to stop the server
 popd
 ```
 
@@ -587,9 +602,10 @@ python -mpip install "pyspark[connect,sql,pipelines,pandas_on_spark]" delta-spar
   `uv run spark-pipelines init --name sdp-005-sc-w-uc`
 
 * If needed, copy the SDP sample specification files into the Git-ignored
-  files (without the `.sample` suffix) and change the `storage` value to reflect
-  your setup
-  * Basci examples:
+  files (without the `.sample` suffix), and adjust the `storage` value and
+  Unity Catalog URI to reflect your setup. The Make targets create missing
+  files from the samples but do not update existing files.
+  * Basic examples:
   [`sdp-005-sc-w-uc/spark-pipeline.yml.sample` specification file](https://github.com/data-engineering-helpers/ks-cheat-sheets/blob/main/data-processing/spark/examples/001-scd2-w-delta/sdp-005-sc-w-uc/)
   * JDE E1 for SC and UC:
   [`sdp-006-jde-e1-scd2/spark-pipeline.yml.sample` specification file](https://github.com/data-engineering-helpers/ks-cheat-sheets/blob/main/data-processing/spark/examples/001-scd2-w-delta/sdp-006-jde-e1-scd2/)
@@ -604,7 +620,7 @@ python -mpip install "pyspark[connect,sql,pipelines,pandas_on_spark]" delta-spar
 
 ```bash
 pushd ~/dev/infra/unitycatalog
-bin/start-uc-server # Control-C to stop the server
+bin/start-uc-server --port 8081 # Control-C to stop the server
 popd
 ```
 

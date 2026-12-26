@@ -37,6 +37,8 @@ UC_VERSION := 0.8.0
 UC_DOM := io.unitycatalog
 UC_JAR := unitycatalog-spark_$(SPARK_MINOR_VERSION)_$(SCALA_VERSION):$(UC_VERSION)
 UC_DIR ?= $(HOME)/dev/infra/unitycatalog
+UC_URL ?= http://localhost:8081
+export UC_URL
 # Dataset (dst) setup (stp) directory
 DSTSTP_DIR := ../000-data-setup
 # Customer (cst) dataset (dst)
@@ -54,6 +56,7 @@ info: ## Information
 	@echo "Delta Lake - Version: $(DL_VERSION); common JAR: $(DL_JAR); server JAR: $(DL_SC_SVR_JAR); client JAR: $(DL_SC_CLT_JAR); Maven domain: $(DL_SQL_DOM) - See also https://github.com/delta-io/delta/releases/tag/v$(DL_VERSION)"
 	@echo "Protocol Buffers (PB) - Version: $(PB_VERSION); JAR: $(PB_JAR); Maven domain: $(PB_DOM) - See also https://docs.delta.io/delta-spark-connect/ and https://mvnrepository.com/artifact/com.google.protobuf/protobuf-java"
 	@echo "Unity Catalog (UC) - Version: $(UC_VERSION); $(UC_DOM); Maven JAR: $(UC_JAR); local directory: $(UC_DIR)"
+	@echo "Unity Catalog URL: $(UC_URL)"
 	@echo "Dataset (dst) setup (stp) directory: $(DSTSTP_DIR)"
 	@echo "Customer (cst) dataset (dst): $(CSTDST_DIR)"
 
@@ -81,19 +84,19 @@ clean-datasets: ## Clean generated datasets
 cleaners: clean-database clean-logs clean-python clean-package clean-install clean-datasets ## Clean everything
 
 clean-uc-table: ## Clean the table in Unity Catalog (UC)
-	@$(eval TBL_NAME=$(shell $(UC_DIR)/bin/uc table list --catalog unityxt --schema bronze --output json | jq -r '.[]|select(.name|contains("dim_customer"))|.name'))
+	@$(eval TBL_NAME=$(shell "$(UC_DIR)/bin/uc" table list --server "$(UC_URL)" --catalog unityxt --schema bronze --output json | jq -r '.[]|select(.name|contains("dim_customer"))|.name'))
 	@if [ "$(TBL_NAME)" = "dim_customer" ]; then \
-		$(UC_DIR)/bin/uc table delete --full_name unityxt.bronze.dim_customer ; \
+		"$(UC_DIR)/bin/uc" table delete --server "$(UC_URL)" --full_name unityxt.bronze.dim_customer ; \
 	else \
 		echo "Table dim_customer has not been created on UC in unityxt.bronze yet"; \
 		echo "No need to delete it" ; \
 	fi
 
 clean-uc-schema: ## Clean the schema in Unity Catalog (UC)
-	@$(UC_DIR)/bin/uc schema delete --full_name unityxt.bronze --force true
+	@"$(UC_DIR)/bin/uc" schema delete --server "$(UC_URL)" --full_name unityxt.bronze --force true
 
 clean-uc-catalog: ## Clean the catalog in Unity Catalog (UC)
-	@$(UC_DIR)/bin/uc catalog delete --name unityxt --force true
+	@"$(UC_DIR)/bin/uc" catalog delete --server "$(UC_URL)" --name unityxt --force true
 
 clean-uc-all: clean-uc-catalog ## Clean all about the unityxt catalog
 
@@ -154,15 +157,15 @@ init-database-sc-w-uc: clean-sc-table init-log-dir ## Initialize the Delta table
 	@grep -v "^I00" logs/init_database_sc_w_uc.log
 
 init-uc-catalog: ## Initialize the unityxt catalog in Unity Catalog (UC)
-	@$(UC_DIR)/bin/uc catalog create --name unityxt \
+	@"$(UC_DIR)/bin/uc" catalog create --server "$(UC_URL)" --name unityxt \
 		--storage_root /tmp/unitycatalog/storage --comment "Extended catalog"
 
 init-uc-schema: ## Initialize the unityxt.bronze catalog in Unity Catalog (UC)
-	@$(UC_DIR)/bin/uc schema create --catalog unityxt --name bronze \
+	@"$(UC_DIR)/bin/uc" schema create --server "$(UC_URL)" --catalog unityxt --name bronze \
 		--storage_root /tmp/unitycatalog/storage --comment "Bronze schema"
 
 init-uc-table: ## Initialize the dim_customer table in Unity Catalog (UC)
-	@$(UC_DIR)/bin/uc table create \
+	@"$(UC_DIR)/bin/uc" table create --server "$(UC_URL)" \
 		--full_name unityxt.bronze.dim_customer \
 		--columns "uuid string, address string, birthdate date, blood_group string, \
 		company string, job string, mail string, name string, residence string, \
@@ -203,7 +206,7 @@ start-sc-w-uc: ## Start Spark Connect (SC), itself connected to UC
 		--conf "spark.connect.extensions.command.classes=org.apache.spark.sql.connect.delta.DeltaCommandPlugin" \
 		--conf "spark.sql.catalog.spark_catalog=$(UC_DOM).spark.UCSingleCatalog" \
 		--conf "spark.sql.catalog.unityxt=$(UC_DOM).spark.UCSingleCatalog" \
-		--conf "spark.sql.catalog.unityxt.uri=http://localhost:8080" \
+		--conf "spark.sql.catalog.unityxt.uri=$(UC_URL)" \
 		--conf "spark.sql.catalog.unityxt.token=" \
 		--conf "spark.sql.defaultCatalog=unityxt"
 	@echo "In order to stop the Spark Connect (SC) server: make stop-sc"
@@ -243,13 +246,13 @@ check-database: ## Check the content of the Spark database, if existing
 
 list-uc: ## List the content of Unity Catalog (UC)
 	@echo "Checking for the bronze table list on Unity Catalog (UC)"
-	@$(UC_DIR)/bin/uc table list --catalog unityxt --schema bronze
+	@"$(UC_DIR)/bin/uc" table list --server "$(UC_URL)" --catalog unityxt --schema bronze
 
 check-uc: ## Check the content of Unity Catalog (UC)
 	@echo "Checking for the dim_customer table in the table list on Unity Catalog (UC)"
-	@$(eval TBL_NAME=$(shell $(UC_DIR)/bin/uc table list --catalog unityxt --schema bronze --output json | jq -r '.[]|select(.name|contains("dim_customer"))|.name'))
+	@$(eval TBL_NAME=$(shell "$(UC_DIR)/bin/uc" table list --server "$(UC_URL)" --catalog unityxt --schema bronze --output json | jq -r '.[]|select(.name|contains("dim_customer"))|.name'))
 	@if [ "$(TBL_NAME)" = "dim_customer" ]; then \
-		$(UC_DIR)/bin/uc table get --full_name unityxt.bronze.dim_customer ; \
+		"$(UC_DIR)/bin/uc" table get --server "$(UC_URL)" --full_name unityxt.bronze.dim_customer ; \
 	else \
 		echo "Table dim_customer has not been created on UC in unityxt.bronze yet"; \
 		echo "Hint: make init-uc-table"; \
@@ -257,9 +260,9 @@ check-uc: ## Check the content of Unity Catalog (UC)
 
 check-uc-hard: ## Check the content of Unity Catalog (UC). Exit if not found
 	@echo "Checking for the dim_customer table in the table list on Unity Catalog (UC)"
-	@$(eval TBL_NAME=$(shell $(UC_DIR)/bin/uc table list --catalog unityxt --schema bronze --output json | jq -r '.[]|select(.name|contains("dim_customer"))|.name'))
+	@$(eval TBL_NAME=$(shell "$(UC_DIR)/bin/uc" table list --server "$(UC_URL)" --catalog unityxt --schema bronze --output json | jq -r '.[]|select(.name|contains("dim_customer"))|.name'))
 	@if [ "$(TBL_NAME)" = "dim_customer" ]; then \
-		$(UC_DIR)/bin/uc table get --full_name unityxt.bronze.dim_customer ; \
+		"$(UC_DIR)/bin/uc" table get --server "$(UC_URL)" --full_name unityxt.bronze.dim_customer ; \
 	else \
 		echo "Table dim_customer has not been created on UC in unityxt.bronze yet"; \
 		echo "Hint: make init-uc-table"; \
@@ -310,7 +313,7 @@ browse-database-sql: ## Browse the Delta tables - SQL version
 	  < sql/select-dim-customer-limit10.sql
 
 browse-uc: ## Browse the content of Unity Catalog (UC)
-	@$(UC_DIR)/bin/uc table read --full_name unityxt.bronze.dim_customer --max_results 3
+	@"$(UC_DIR)/bin/uc" table read --server "$(UC_URL)" --full_name unityxt.bronze.dim_customer --max_results 3
 
 #
 test-ingest-datasets-simple: ## Test the ingestion of the customer-related datasets (initial and full snapshot) - Simple version

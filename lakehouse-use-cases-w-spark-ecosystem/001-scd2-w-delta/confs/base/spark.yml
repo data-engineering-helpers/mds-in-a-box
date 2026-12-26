@@ -17,7 +17,7 @@ merge_customer_002_uc_only:
     spark.sql.extensions: io.delta.sql.DeltaSparkSessionExtension
     spark.sql.catalog.spark_catalog: org.apache.spark.sql.delta.catalog.DeltaCatalog
     spark.sql.catalog.unityxt: io.unitycatalog.spark.UCSingleCatalog
-    spark.sql.catalog.unityxt.uri: http://localhost:8080
+    spark.sql.catalog.unityxt.uri: http://localhost:8081
     spark.sql.catalog.unityxt.token: ""
     spark.sql.defaultCatalog: unityxt
 
@@ -54,6 +54,6 @@ merge_jde_e1_f0911_uc_only:
     spark.sql.extensions: io.delta.sql.DeltaSparkSessionExtension
     spark.sql.catalog.spark_catalog: org.apache.spark.sql.delta.catalog.DeltaCatalog
     spark.sql.catalog.unityxt: io.unitycatalog.spark.UCSingleCatalog
-    spark.sql.catalog.unityxt.uri: http://localhost:8080
+    spark.sql.catalog.unityxt.uri: http://localhost:8081
     spark.sql.catalog.unityxt.token: ""
     spark.sql.defaultCatalog: unityxt
