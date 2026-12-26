@@ -347,6 +347,12 @@ private file; do not put credentials in the plist or repository. `~/.pgpass`
 is used by `psql`, not by UC's JDBC connection. An existing local `trust` rule
 does not validate the password and should not be used for untrusted access.
 
+For UC releases supporting schema checks, check readiness before initialization:
+
+```bash
+(cd "$PG_ROOT" && /opt/homebrew/opt/unitycatalog/bin/start-uc-server --check-schema)
+```
+
 For a new, empty PostgreSQL schema, initialize UC's schema once using the
 installed release; for an existing database, follow that release's upgrade and
 backup instructions instead:
@@ -362,8 +368,24 @@ Switching backends does not migrate H2 catalog data to PostgreSQL. Verify the
 selected server with:
 
 ```bash
+brew services info unitycatalog
 /opt/homebrew/opt/unitycatalog/bin/uc catalog list --server http://localhost:8081
 ```
+
+`brew services start` can report success when launchd has loaded the job but the
+server immediately fails. If the service is loaded but not running, check:
+
+```bash
+launchctl print "gui/$(id -u)/sh.brew.unitycatalog" |
+  grep -E 'state =|last exit code|working directory =|path ='
+```
+
+Exit 78 with `spawn failed` can indicate the plist's working directory does not
+exist. Complete the PostgreSQL directory and Hibernate configuration steps
+above, then restart with the same `--file` argument. Check the loaded job's
+working directory: Homebrew's service information may show the formula default
+rather than the custom plist's directory. Other failures require inspecting the
+server logs, database connectivity, and schema readiness.
 
 See the [`unity-catalog-setup` skill](https://github.com/ai-helpers/ai-skills-curated/tree/main/agents/skills/unity-catalog-setup)
 for source-clone setup, alternative ports, and database configuration.
