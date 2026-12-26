@@ -7,6 +7,8 @@
   * [Overview](#overview)
   * [References](#references)
   * [Articles](#articles)
+    * [Open-Source Spark 4.3, Delta Lake 4.5 &amp; Unity Catalog 0.8 (`AUTO CDC` &amp; JDE E1 SCD2)](#open-source-spark-43-delta-lake-45--unity-catalog-08-auto-cdc--jde-e1-scd2)
+    * [SDP Spark Connect Delta Lake and Unity Catalog](#sdp-spark-connect-delta-lake-and-unity-catalog)
     * [Iceberg lakehouse in a box](#iceberg-lakehouse-in-a-box)
     * [The SwirlAI data engineering project](#the-swirlai-data-engineering-project)
   * [Frameworks](#frameworks)
@@ -62,6 +64,19 @@ these companies.
 * [Material for the Data platform - Cheat sheets](https://github.com/data-engineering-helpers/ks-cheat-sheets)
 
 ## Articles
+
+### Open-Source Spark 4.3, Delta Lake 4.5 & Unity Catalog 0.8 (`AUTO CDC` & JDE E1 SCD2)
+
+* Title: Running Pure Open-Source Spark 4.3, Delta Lake 4.5 & Unity Catalog 0.8 Locally — Lessons from Real-World ERP SCD Type 2
+* Author: Denis Arnaud
+  ([Denis Arnaud on LinkedIn](https://www.linkedin.com/in/da115/),
+  [Denis Arnaud on Medium](https://medium.com/@denis_arnaud))
+* [LinkedIn post](https://www.linkedin.com/posts/da115_apachespark-deltalake-unitycatalog-share-7542269357565997058-eEoh/)
+* [Medium article — Running Pure Open-Source Spark 4.3, Delta Lake 4.5 & Unity Catalog 0.8 Locally](https://medium.com/@denis_arnaud/running-pure-open-source-spark-4-3-d5c27ac23e89)
+* Date: Dec. 2026
+* Companion deliverables:
+  [`001-scd2-w-delta`](lakehouse-use-cases-w-spark-ecosystem/001-scd2-w-delta/README.md) ·
+  [`spark-sdp-auto-cdc-scd2` skill](https://github.com/ai-helpers/ai-skills-curated/tree/main/agents/skills/spark-sdp-auto-cdc-scd2)
 
 ### SDP Spark Connect Delta Lake and Unity Catalog
 
