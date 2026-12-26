@@ -13,6 +13,8 @@
   * [Getting started](#getting-started)
     * [Pure Delta Lake tables](#pure-delta-lake-tables)
     * [Integration with Unity Catalog (UC) only](#integration-with-unity-catalog-uc-only)
+      * [Homebrew service on macOS](#homebrew-service-on-macos)
+      * [Initialize the catalog](#initialize-the-catalog)
     * [Integration with Spark Connect (SC) only](#integration-with-spark-connect-sc-only)
     * [Integration with Spark Connect (SC) and Unity Catalog (UC)](#integration-with-spark-connect-sc-and-unity-catalog-uc)
     * [Use of Spark Declarative Pipelines (SDP) with SC and UC](#use-of-spark-declarative-pipelines-sdp-with-sc-and-uc)
@@ -301,6 +303,72 @@ Also update the Unity Catalog URIs in `confs/base/spark.yml` when using the
 Datanomy Spark configuration, and in each SDP `spark-pipeline.yml` used below;
 those files do not use `UC_URL`. Existing Git-ignored pipeline files are not
 replaced when the samples change, so update their URI even when using port 8081.
+
+#### Homebrew service on macOS
+
+Instead of the source-checkout server, install UC with
+`brew install unitycatalog` and use one of the service files in `confs/local/`.
+They target Apple Silicon Homebrew (`/opt/homebrew`); on another installation,
+copy the chosen plist and adjust its executable and working-directory paths.
+Both files use port 8081 and the same service label, so stop any existing UC
+server before starting either profile. Run the commands from this example
+directory.
+
+The H2 profile uses Homebrew's existing configuration and database:
+
+```bash
+brew services start unitycatalog --file="$PWD/confs/local/unitycatalog.plist"
+```
+
+For PostgreSQL, first prepare `ucdb` and role/schema `ucdba` using the
+[`postgresql-db-user-setup` skill](https://github.com/ai-helpers/ai-skills-curated/tree/main/agents/skills/postgresql-db-user-setup).
+Create a separate working directory and copy the server and logging configuration
+without copying the H2 database:
+
+```bash
+PG_ROOT=/opt/homebrew/etc/unitycatalog-pg
+umask 077
+mkdir -p "$PG_ROOT/etc/conf" "$PG_ROOT/etc/logs"
+cp -n /opt/homebrew/etc/unitycatalog/etc/conf/server.properties "$PG_ROOT/etc/conf/"
+cp -n /opt/homebrew/etc/unitycatalog/etc/conf/server.log4j2.properties "$PG_ROOT/etc/conf/"
+```
+
+Create `etc/conf/hibernate.properties` under `PG_ROOT`, with access restricted
+to your user (`chmod 600`):
+
+```properties
+hibernate.connection.driver_class=org.postgresql.Driver
+hibernate.connection.url=jdbc:postgresql://localhost:5432/ucdb?currentSchema=ucdba
+hibernate.connection.user=ucdba
+```
+
+If PostgreSQL requires a password, add `hibernate.connection.password` to that
+private file; do not put credentials in the plist or repository. `~/.pgpass`
+is used by `psql`, not by UC's JDBC connection. An existing local `trust` rule
+does not validate the password and should not be used for untrusted access.
+
+For a new, empty PostgreSQL schema, initialize UC's schema once using the
+installed release; for an existing database, follow that release's upgrade and
+backup instructions instead:
+
+```bash
+(cd "$PG_ROOT" && /opt/homebrew/opt/unitycatalog/bin/start-uc-server --upgrade-schema)
+brew services start unitycatalog --file="$PWD/confs/local/unitycatalog-pg.plist"
+```
+
+Before switching profiles, stop the active UC server with
+`brew services stop unitycatalog` (or stop a separately launched server).
+Switching backends does not migrate H2 catalog data to PostgreSQL. Verify the
+selected server with:
+
+```bash
+/opt/homebrew/opt/unitycatalog/bin/uc catalog list --server http://localhost:8081
+```
+
+See the [`unity-catalog-setup` skill](https://github.com/ai-helpers/ai-skills-curated/tree/main/agents/skills/unity-catalog-setup)
+for source-clone setup, alternative ports, and database configuration.
+
+#### Initialize the catalog
 
 * If not already done so, initialize the Unity Catalog with:
   * A `unityxt` (`xt` standing for extended, as that version of the catalog uses

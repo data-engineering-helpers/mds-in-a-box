@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>sh.brew.unitycatalog</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/sh</string>
+        <string>-c</string>
+        <string>test -r etc/conf/hibernate.properties &amp;&amp; grep -Eq '^hibernate[.]connection[.]driver_class[[:space:]]*=[[:space:]]*org[.]h2[.]Driver[[:space:]]*$' etc/conf/hibernate.properties || { echo 'Missing H2 Hibernate configuration' &gt;&amp;2; exit 1; }; exec /opt/homebrew/opt/unitycatalog/bin/start-uc-server --port 8081</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>WorkingDirectory</key>
+    <string>/opt/homebrew/etc/unitycatalog</string>
+</dict>
+</plist>
