@@ -241,6 +241,10 @@ check-database: ## Check the content of the Spark database, if existing
 		echo "The $(CSTDST_DIR)/ directory cannot be found. Be sure to execute 'make init-database'"; \
 	fi
 
+list-uc: ## List the content of Unity Catalog (UC)
+	@echo "Checking for the bronze table list on Unity Catalog (UC)"
+	@$(UC_DIR)/bin/uc table list --catalog unityxt --schema bronze
+
 check-uc: ## Check the content of Unity Catalog (UC)
 	@echo "Checking for the dim_customer table in the table list on Unity Catalog (UC)"
 	@$(eval TBL_NAME=$(shell $(UC_DIR)/bin/uc table list --catalog unityxt --schema bronze --output json | jq -r '.[]|select(.name|contains("dim_customer"))|.name'))
