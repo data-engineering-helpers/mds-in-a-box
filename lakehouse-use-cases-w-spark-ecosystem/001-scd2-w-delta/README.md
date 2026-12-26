@@ -628,3 +628,10 @@ make start-sc-w-uc
 ```bash
 make check-sc
 ```
+
+* Launch the SDP pipeline:
+
+```bash
+make sdp-run-sc-w-uc
+```
+
