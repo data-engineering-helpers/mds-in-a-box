@@ -82,7 +82,7 @@ cleaners: clean-database clean-logs clean-python clean-package clean-install cle
 
 clean-uc-table: ## Clean the table in Unity Catalog (UC)
 	@$(eval TBL_NAME=$(shell $(UC_DIR)/bin/uc table list --catalog unityxt --schema bronze --output json | jq -r '.[]|select(.name|contains("dim_customer"))|.name'))
-	@if [ "$(TBL_NAME)" == "dim_customer" ]; then \
+	@if [ "$(TBL_NAME)" = "dim_customer" ]; then \
 		$(UC_DIR)/bin/uc table delete --full_name unityxt.bronze.dim_customer ; \
 	else \
 		echo "Table dim_customer has not been created on UC in unityxt.bronze yet"; \
@@ -244,7 +244,7 @@ check-database: ## Check the content of the Spark database, if existing
 check-uc: ## Check the content of Unity Catalog (UC)
 	@echo "Checking for the dim_customer table in the table list on Unity Catalog (UC)"
 	@$(eval TBL_NAME=$(shell $(UC_DIR)/bin/uc table list --catalog unityxt --schema bronze --output json | jq -r '.[]|select(.name|contains("dim_customer"))|.name'))
-	@if [ "$(TBL_NAME)" == "dim_customer" ]; then \
+	@if [ "$(TBL_NAME)" = "dim_customer" ]; then \
 		$(UC_DIR)/bin/uc table get --full_name unityxt.bronze.dim_customer ; \
 	else \
 		echo "Table dim_customer has not been created on UC in unityxt.bronze yet"; \
@@ -254,7 +254,7 @@ check-uc: ## Check the content of Unity Catalog (UC)
 check-uc-hard: ## Check the content of Unity Catalog (UC). Exit if not found
 	@echo "Checking for the dim_customer table in the table list on Unity Catalog (UC)"
 	@$(eval TBL_NAME=$(shell $(UC_DIR)/bin/uc table list --catalog unityxt --schema bronze --output json | jq -r '.[]|select(.name|contains("dim_customer"))|.name'))
-	@if [ "$(TBL_NAME)" == "dim_customer" ]; then \
+	@if [ "$(TBL_NAME)" = "dim_customer" ]; then \
 		$(UC_DIR)/bin/uc table get --full_name unityxt.bronze.dim_customer ; \
 	else \
 		echo "Table dim_customer has not been created on UC in unityxt.bronze yet"; \
@@ -316,7 +316,7 @@ ingest-datasets-simple: ## Ingest the customer-related datasets (initial and ful
 	@$(MAKE) check-database
 	@echo "Merging datasets into the table. Check logs/merge_customer_001_simple.log"
 	@mkdir -p logs
-	time SPARK_LOCAL_IP=127.0.0.1 $(UV) run python src/001_scd2_w_delta/jobs/merge_customer_001_simple.py \
+	time env SPARK_LOCAL_IP=127.0.0.1 $(UV) run python src/001_scd2_w_delta/jobs/merge_customer_001_simple.py \
 		> logs/merge_customer_001_simple.log 2>&1
 	@$(MAKE) check-database
 
@@ -327,7 +327,7 @@ ingest-datasets-uc-only: ## Ingest the customer-related datasets (initial and fu
 	@$(MAKE) check-uc-hard
 	@echo "Merging datasets into the table. Check logs/merge_customer_002_uc_only.log"
 	@mkdir -p logs
-	time SPARK_LOCAL_IP=127.0.0.1 $(UV) run python src/001_scd2_w_delta/jobs/merge_customer_002_uc_only.py \
+	time env SPARK_LOCAL_IP=127.0.0.1 $(UV) run python src/001_scd2_w_delta/jobs/merge_customer_002_uc_only.py \
 		> logs/merge_customer_002_uc_only.log 2>&1
 	@$(MAKE) check-uc
 	@echo "Hint for next step: make browse-uc"
