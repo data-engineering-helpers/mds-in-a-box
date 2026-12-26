@@ -12,6 +12,7 @@ urls = {repository = "https://github.com/data-engineering-helpers/ks-cheat-sheet
 # DEPENDENCIES
 dependencies = [
     "datanomy",
+    "lakescope",
     "loguru",
     "PyYAML"
 ]
