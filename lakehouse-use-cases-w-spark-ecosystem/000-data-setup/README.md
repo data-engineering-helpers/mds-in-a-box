@@ -45,6 +45,9 @@ make init update
 make init-datasets
 ```
 
+The customer generator defaults `SPARK_LOCAL_IP` to `127.0.0.1` to avoid
+binding errors on local machines. Set `SPARK_LOCAL_IP` explicitly to override it.
+
 * Generate or inspect only the JDE E1 (`F0901` & `F0911`) datasets:
 
 ```bash

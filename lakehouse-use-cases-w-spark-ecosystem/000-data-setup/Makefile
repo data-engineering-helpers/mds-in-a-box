@@ -44,7 +44,7 @@ init-pyspark: ## Install PySpark and Delta Lake in the current Python environmen
 		pyspark==$(SPARK_VERSION) delta-spark==$(DELTA_VERSION)
 
 init-datasets: ## Generate sample datasets (dim_customer and JDE E1)
-	@uv run python src/000_data_setup/generate_customer_datasets.py
+	@SPARK_LOCAL_IP=$${SPARK_LOCAL_IP:-127.0.0.1} uv run python src/000_data_setup/generate_customer_datasets.py
 	@uv run python src/000_data_setup/generate_jde_e1_datasets.py --data-root $(DATA_JDE_DIR)
 	@echo "Customer and JDE E1 data sources generated in $(DATA_DIR)/"
 	@command -v tree > /dev/null && tree $(DATA_CUST_DIR)/ $(DATA_JDE_DIR)/ || echo "The tree command does not seem to be installed. Please install it to analyze the content of the local file-system"

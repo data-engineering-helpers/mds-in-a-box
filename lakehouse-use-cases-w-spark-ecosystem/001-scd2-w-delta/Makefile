@@ -36,7 +36,12 @@ PB_JAR := $(strip protobuf-java:$(PB_VERSION))
 UC_VERSION := 0.8.0
 UC_DOM := io.unitycatalog
 UC_JAR := unitycatalog-spark_$(SPARK_MINOR_VERSION)_$(SCALA_VERSION):$(UC_VERSION)
-UC_DIR ?= $(HOME)/dev/infra/unitycatalog
+ifeq ($(origin UC_DIR), undefined)
+UC_DIR := $(shell if command -v brew >/dev/null 2>&1; then \
+	prefix=$$(brew --prefix unitycatalog 2>/dev/null); \
+	if [ -n "$$prefix" ] && [ -x "$$prefix/bin/uc" ]; then printf '%s' "$$prefix"; exit; fi; \
+	fi; printf '%s' "$(HOME)/dev/infra/unitycatalog")
+endif
 UC_URL ?= http://localhost:8081
 export UC_URL
 # Dataset (dst) setup (stp) directory
@@ -246,7 +251,8 @@ check-database: ## Check the content of the Spark database, if existing
 
 list-uc: ## List the content of Unity Catalog (UC)
 	@echo "Checking for the bronze table list on Unity Catalog (UC)"
-	@"$(UC_DIR)/bin/uc" table list --server "$(UC_URL)" --catalog unityxt --schema bronze
+	@result=$$("$(UC_DIR)/bin/uc" table list --server "$(UC_URL)" --catalog unityxt --schema bronze --output json) || exit $$?; \
+	printf '%s\n' "$$result" | jq -r '.[] | [.name, .table_type, .data_source_format] | @tsv'
 
 check-uc: ## Check the content of Unity Catalog (UC)
 	@echo "Checking for the dim_customer table in the table list on Unity Catalog (UC)"

@@ -314,6 +314,10 @@ Both files use port 8081 and the same service label, so stop any existing UC
 server before starting either profile. Run the commands from this example
 directory.
 
+The Make targets use the Homebrew UC CLI when installed, otherwise they use
+`~/dev/infra/unitycatalog/bin/uc`. Set `UC_DIR` to select a different installation.
+`make list-uc` also requires `jq` and prints each table's name, type, and format.
+
 The H2 profile uses Homebrew's existing configuration and database:
 
 ```bash
